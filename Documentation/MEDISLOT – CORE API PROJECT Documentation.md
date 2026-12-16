@@ -1,0 +1,1127 @@
+# MEDISLOT -- CORE API PROJECT
+
+# PHASE 1: DATABASE DESIGN AND IMPLEMENTATION
+
+## 1. Phase Overview
+
+The first phase of the MediSlot project involved designing and creating
+the database using Microsoft SQL Server.
+
+The database was designed to manage patient information, doctor
+information, login credentials, appointments, consultations, and
+prescriptions.
+
+**Database Name:** MediSlotDB
+
+**Technology Used:** Microsoft SQL Server
+
+**Database Connectivity:** ADO.NET (will be implemented in the backend
+phase)
+
+**Implementation Approach:** Database-First
+
+## 2. Database Design
+
+A total of seven tables were created to manage the application's data.
+
+The tables are:
+
+-   Login
+-   Patient
+-   Doctor
+-   Appointment
+-   Consultation
+-   Prescription
+-   PrescriptionItems
+
+Each table has a specific responsibility in the application.
+
+## 3. Table Structure and Implementation
+
+### 3.1 Login Table
+
+**Purpose:**
+
+The Login table stores the authentication details of both patients and
+doctors. It also maintains their roles to identify the type of user
+accessing the application.
+
+**Columns:**
+
+-   reg_id -- INT, Primary Key
+-   username -- VARCHAR(100), NOT NULL, UNIQUE
+-   password -- VARCHAR(255), NOT NULL
+-   role -- VARCHAR(20), NOT NULL
+
+**Implementation:**
+
+The reg_id column acts as the primary key and uniquely identifies each
+user.
+
+The username column is unique to prevent multiple accounts from being
+created with the same username.
+
+The role column identifies whether the user is a Patient or Doctor.
+
+The reg_id column is not configured as an IDENTITY column. Its value
+will be generated through C# code during registration by retrieving the
+maximum existing ID and adding 1.
+
+Passwords will be stored as hashed values rather than plain text.
+
+### 3.2 Patient Table
+
+**Purpose:**
+
+The Patient table stores the personal and contact information of
+registered patients.
+
+**Columns:**
+
+-   patient_id -- INT, Primary Key
+-   patient_name -- VARCHAR(100), NOT NULL
+-   dob -- DATE, NOT NULL
+-   gender -- VARCHAR(20), NOT NULL
+-   phone -- VARCHAR(15), NOT NULL
+-   email -- VARCHAR(100), NOT NULL, UNIQUE
+-   address -- VARCHAR(250), NOT NULL
+
+**Implementation:**
+
+The patient_id column acts as both the primary key of the Patient table
+and the identifier assigned to the patient in the Login table.
+
+No additional ID column is created because the patient ID itself
+identifies the corresponding login account.
+
+This approach avoids maintaining separate identifiers for the same
+patient.
+
+### 3.3 Doctor Table
+
+**Purpose:**
+
+The Doctor table stores professional and contact information about
+doctors available in the MediSlot application.
+
+**Columns:**
+
+-   doctor_id -- INT, Primary Key
+-   doctor_name -- VARCHAR(100), NOT NULL
+-   specialization -- VARCHAR(100), NOT NULL
+-   qualification -- VARCHAR(100), NOT NULL
+-   experience_years -- INT, NOT NULL
+-   consultation_fee -- DECIMAL(10,2), NOT NULL
+-   phone -- VARCHAR(15), NOT NULL
+-   email -- VARCHAR(100), NOT NULL, UNIQUE
+
+**Implementation:**
+
+The doctor_id column acts as the primary key and also represents the
+corresponding doctor's ID in the Login table.
+
+Doctors will be added through the system operator or administrative
+setup rather than public doctor registration.
+
+This ensures that only authorized doctors are added to the system.
+
+### 3.4 Appointment Table
+
+**Purpose:**
+
+The Appointment table manages appointment bookings between patients and
+doctors.
+
+**Columns:**
+
+-   appointment_id -- INT, Primary Key, IDENTITY(1,1)
+-   patient_id -- INT, NOT NULL
+-   doctor_id -- INT, NOT NULL
+-   appointment_date -- DATE, NOT NULL
+-   appointment_time -- TIME, NOT NULL
+-   reason -- VARCHAR(500), NOT NULL
+-   status -- VARCHAR(30), NOT NULL
+
+**Implementation:**
+
+The appointment_id uniquely identifies every appointment and is
+automatically generated using IDENTITY.
+
+The patient_id and doctor_id columns identify the patient who booked the
+appointment and the doctor with whom the appointment is scheduled.
+
+The status column maintains the current appointment status.
+
+The application will support the following appointment statuses:
+
+-   Pending
+-   Approved
+-   Completed
+-   Cancelled
+
+### 3.5 Consultation Table
+
+**Purpose:**
+
+The Consultation table stores consultation details entered by doctors
+after examining patients.
+
+**Columns:**
+
+-   consultation_id -- INT, Primary Key, IDENTITY(1,1)
+-   appointment_id -- INT, NOT NULL
+-   patient_id -- INT, NOT NULL
+-   doctor_id -- INT, NOT NULL
+-   symptoms -- VARCHAR(1000), NOT NULL
+-   diagnosis -- VARCHAR(1000), NOT NULL
+-   doctor_notes -- VARCHAR(2000)
+-   consultation_date -- DATETIME, NOT NULL
+
+**Implementation:**
+
+The consultation_id uniquely identifies each consultation.
+
+The appointment, patient, and doctor IDs are stored to identify the
+appointment and the people involved in the consultation.
+
+Symptoms, diagnosis, and doctor's notes are maintained to preserve
+consultation history.
+
+### 3.6 Prescription Table
+
+**Purpose:**
+
+The Prescription table stores prescription information provided by
+doctors after consultations.
+
+**Columns:**
+
+-   prescription_id -- INT, Primary Key, IDENTITY(1,1)
+-   consultation_id -- INT, NOT NULL
+-   patient_id -- INT, NOT NULL
+-   doctor_id -- INT, NOT NULL
+-   prescription_date -- DATE, NOT NULL
+-   remarks -- VARCHAR(1000)
+
+**Implementation:**
+
+The prescription_id uniquely identifies each prescription.
+
+The consultation, patient, and doctor IDs identify the consultation
+associated with the prescription and the people involved.
+
+This structure allows patients to access their prescription history.
+
+### 3.7 PrescriptionItems Table
+
+**Purpose:**
+
+The PrescriptionItems table stores individual medicine details belonging
+to a prescription.
+
+**Columns:**
+
+-   item_id -- INT, Primary Key, IDENTITY(1,1)
+-   prescription_id -- INT, NOT NULL
+-   medicine_name -- VARCHAR(150), NOT NULL
+-   dosage -- VARCHAR(100), NOT NULL
+-   frequency -- VARCHAR(100), NOT NULL
+-   duration -- VARCHAR(100), NOT NULL
+-   instructions -- VARCHAR(500)
+
+**Implementation:**
+
+A single prescription can contain multiple medicines.
+
+Instead of storing all medicine details in one column, each medicine is
+stored as a separate record in PrescriptionItems.
+
+The prescription_id identifies the prescription to which each medicine
+belongs.
+
+This structure supports multiple medicines under one prescription.
+
+## 4. Primary Key and ID Management Strategy
+
+One of the important database design decisions in this phase was to use
+the Login table's registration ID as the primary key in the Patient and
+Doctor tables.
+
+The registration ID generation will be implemented in C#.
+
+**Registration ID Generation Logic:**
+
+1.  When a new patient or doctor registers, the application retrieves
+    the maximum existing reg_id from the Login table.
+2.  It adds 1 to the maximum ID.
+3.  The generated ID is assigned to the new user's registration.
+4.  If the user is a patient, the same ID is inserted into the Patient
+    table as patient_id.
+5.  If the user is a doctor, the same ID is inserted into the Doctor
+    table as doctor_id.
+6.  The login information is stored in the Login table.
+
+**Example:**
+
+Login Table:
+
+  reg_id   username   role
+  -------- ---------- ---------
+  1        patient1   Patient
+  2        doctor1    Doctor
+  3        patient2   Patient
+
+Patient Table:
+
+  patient_id   patient_name
+  ------------ --------------
+  1            Arun
+  3            Rahul
+
+Doctor Table:
+
+  doctor_id   doctor_name
+  ----------- -------------
+  2           Dr. Anjali
+
+This approach avoids creating additional ID columns in the Patient and
+Doctor tables.
+
+The ID generation and insertion operations will be implemented using a
+database transaction and appropriate locking to prevent duplicate IDs
+during simultaneous registrations.
+
+## 5. Database Relationships
+
+No FOREIGN KEY constraints were created in this phase.
+
+Instead, relationships between tables are maintained using common ID
+values.
+
+The logical relationships are:
+
+-   Login.reg_id corresponds to Patient.patient_id for patient accounts.
+-   Login.reg_id corresponds to Doctor.doctor_id for doctor accounts.
+-   Appointment.patient_id identifies the patient.
+-   Appointment.doctor_id identifies the doctor.
+-   Consultation.appointment_id identifies the appointment.
+-   Consultation.patient_id identifies the patient.
+-   Consultation.doctor_id identifies the doctor.
+-   Prescription.consultation_id identifies the consultation.
+-   PrescriptionItems.prescription_id identifies the prescription.
+
+These relationships will be handled through SQL queries and stored
+procedures in the backend.
+
+## 6. Constraints Used
+
+The following constraints were used while creating the tables:
+
+**PRIMARY KEY:**
+
+Used to uniquely identify each record in a table.
+
+**NOT NULL:**
+
+Ensures that important columns cannot contain NULL values.
+
+**UNIQUE:**
+
+Prevents duplicate values in columns such as usernames and email
+addresses.
+
+**IDENTITY:**
+
+Used only for automatically generating IDs in transaction-related tables
+such as Appointment, Consultation, Prescription, and PrescriptionItems.
+
+No FOREIGN KEY constraints were created, as the project follows an
+application-managed relationship approach.
+
+## 7. Why This Database Structure Was Chosen
+
+The database was designed to keep different types of information
+organized into separate tables.
+
+The Login table handles authentication, while Patient and Doctor tables
+maintain profile information.
+
+Appointment, Consultation, and Prescription tables manage the healthcare
+workflow.
+
+PrescriptionItems was separated from Prescription to support multiple
+medicines within a single prescription.
+
+The shared registration ID approach avoids unnecessary duplicate ID
+columns in the Patient and Doctor tables.
+
+The database also follows a simple structure that can be accessed
+through ADO.NET and stored procedures without requiring Entity
+Framework.
+
+## 8. Phase 1 Implementation Summary
+
+The following tasks were successfully completed:
+
+-   Created the MediSlotDB database in SQL Server Management Studio.
+-   Created the Login table for user authentication.
+-   Created the Patient table for patient profile management.
+-   Created the Doctor table for doctor profile management.
+-   Created the Appointment table for appointment booking.
+-   Created the Consultation table for maintaining consultation history.
+-   Created the Prescription table for prescription management.
+-   Created the PrescriptionItems table for storing individual medicine
+    details.
+-   Implemented primary keys and required column constraints.
+-   Verified the successful creation of all seven tables.
+
+**Phase Status: COMPLETED**
+
+------------------------------------------------------------------------
+
+# PHASE 2: STORED PROCEDURE DEVELOPMENT
+
+## 1. Phase Overview
+
+The second phase of the MediSlot project involved developing stored
+procedures in Microsoft SQL Server to perform database operations.
+
+Stored procedures were created for user registration, login, patient
+management, doctor management, appointment booking, consultation
+management, and prescription management.
+
+These stored procedures will be called from the ASP.NET Core Web API
+using ADO.NET.
+
+**Database Name:** MediSlotDB
+
+**Technology Used:** Microsoft SQL Server
+
+**Database Connectivity:** ADO.NET (to be implemented in the next phase)
+
+**Total Stored Procedures Created:** 21
+
+## 2. Stored Procedure Implementation
+
+A total of 21 stored procedures were successfully created.
+
+### 2.1 Login and Registration Procedures
+
+#### 1. sp_GetMaxRegId
+
+**Purpose:**
+
+Retrieves the maximum registration ID available in the Login table.
+
+**Implementation:**
+
+Uses the SQL Server MAX() function to retrieve the greatest existing
+registration ID. ISNULL() is used to return 0 when the table is empty.
+
+The C# backend will retrieve this value using ExecuteScalar() and
+increment it by 1 to generate the next registration ID.
+
+#### 2. sp_PatientRegister
+
+**Purpose:**
+
+Registers a new patient by inserting login credentials and patient
+profile information.
+
+**Implementation:**
+
+The procedure accepts registration details and patient information as
+parameters.
+
+It performs two INSERT operations:
+
+1.  Inserts the login credentials into the Login table with the role set
+    to Patient.
+2.  Inserts the patient's personal information into the Patient table.
+
+The same registration ID is used as reg_id in Login and patient_id in
+Patient.
+
+#### 3. sp_DoctorRegister
+
+**Purpose:**
+
+Registers a doctor by inserting login credentials and professional
+information.
+
+**Implementation:**
+
+The procedure performs two INSERT operations:
+
+1.  Inserts the doctor's login credentials into the Login table with the
+    role set to Doctor.
+2.  Inserts professional and contact information into the Doctor table.
+
+The same registration ID is used as reg_id in Login and doctor_id in
+Doctor.
+
+Doctor registration will be handled through authorized system setup
+rather than public registration.
+
+#### 4. sp_Login
+
+**Purpose:**
+
+Validates user login credentials.
+
+**Implementation:**
+
+Accepts username and password as parameters and checks whether a
+matching record exists in the Login table.
+
+If the credentials match, the procedure returns the user's registration
+ID and role.
+
+The backend will use the returned information to identify the user and
+determine whether the account belongs to a Patient or Doctor.
+
+For this project implementation, passwords are stored and compared as
+plain-text values.
+
+### 2.2 Patient Management Procedures
+
+#### 5. sp_GetPatientProfile
+
+**Purpose:**
+
+Retrieves the profile information of a particular patient.
+
+**Implementation:**
+
+Accepts patient_id as a parameter and retrieves the corresponding
+patient record from the Patient table.
+
+#### 6. sp_GetAllPatients
+
+**Purpose:**
+
+Retrieves all registered patient records.
+
+**Implementation:**
+
+Uses SELECT to retrieve patient information and ORDER BY to arrange the
+results alphabetically by patient name.
+
+### 2.3 Doctor Management Procedures
+
+#### 7. sp_GetAllDoctors
+
+**Purpose:**
+
+Retrieves the details of all available doctors.
+
+**Implementation:**
+
+Retrieves doctor information from the Doctor table and displays the
+records in alphabetical order.
+
+This procedure will be used to display available doctors to patients.
+
+#### 8. sp_GetDoctorById
+
+**Purpose:**
+
+Retrieves the details of a specific doctor.
+
+**Implementation:**
+
+Accepts doctor_id as a parameter and retrieves the matching record from
+the Doctor table.
+
+#### 9. sp_SearchDoctors
+
+**Purpose:**
+
+Allows patients to search for doctors based on specialization.
+
+**Implementation:**
+
+Uses the SQL LIKE operator with wildcard characters to retrieve doctors
+whose specialization matches the search input.
+
+This allows partial specialization searches instead of requiring an
+exact match.
+
+### 2.4 Appointment Management Procedures
+
+#### 10. sp_BookAppointment
+
+**Purpose:**
+
+Allows patients to book appointments with doctors.
+
+**Implementation:**
+
+Accepts patient ID, doctor ID, appointment date, appointment time, and
+reason as parameters.
+
+Inserts a new record into the Appointment table.
+
+The initial appointment status is automatically set to Pending.
+
+The appointment_id is generated automatically using the IDENTITY
+property.
+
+#### 11. sp_GetPatientAppointments
+
+**Purpose:**
+
+Retrieves all appointments booked by a particular patient.
+
+**Implementation:**
+
+Uses INNER JOIN between Appointment and Doctor tables to retrieve
+appointment details along with doctor name and specialization.
+
+The results are filtered using patient_id and arranged by appointment
+date.
+
+#### 12. sp_GetDoctorAppointments
+
+**Purpose:**
+
+Retrieves all appointments assigned to a particular doctor.
+
+**Implementation:**
+
+Uses INNER JOIN between Appointment and Patient tables to retrieve
+appointment information along with patient details.
+
+The results are filtered using doctor_id.
+
+#### 13. sp_UpdateAppointmentStatus
+
+**Purpose:**
+
+Updates the status of an existing appointment.
+
+**Implementation:**
+
+Accepts appointment_id and status as parameters.
+
+Uses the UPDATE statement to modify the appointment status.
+
+The application will validate the permitted status values and verify the
+doctor's authorization before allowing an update.
+
+#### 14. sp_GetAppointmentById
+
+**Purpose:**
+
+Retrieves the details of a particular appointment.
+
+**Implementation:**
+
+Accepts appointment_id as a parameter and retrieves the corresponding
+appointment record.
+
+### 2.5 Consultation Management Procedures
+
+#### 15. sp_AddConsultation
+
+**Purpose:**
+
+Stores consultation details entered by a doctor after examining a
+patient.
+
+**Implementation:**
+
+Accepts appointment ID, patient ID, doctor ID, symptoms, diagnosis,
+doctor's notes, and consultation date as parameters.
+
+Inserts the consultation information into the Consultation table.
+
+The consultation_id is generated automatically using IDENTITY.
+
+#### 16. sp_GetPatientConsultations
+
+**Purpose:**
+
+Retrieves the consultation history of a particular patient.
+
+**Implementation:**
+
+Uses INNER JOIN between Consultation and Doctor tables to retrieve
+consultation information along with doctor details.
+
+The results are filtered using patient_id.
+
+#### 17. sp_GetDoctorConsultations
+
+**Purpose:**
+
+Retrieves the consultation records handled by a particular doctor.
+
+**Implementation:**
+
+Uses INNER JOIN between Consultation and Patient tables to retrieve
+consultation information along with patient names.
+
+The results are filtered using doctor_id.
+
+### 2.6 Prescription Management Procedures
+
+#### 18. sp_CreatePrescription
+
+**Purpose:**
+
+Creates a new prescription associated with a consultation.
+
+**Implementation:**
+
+Accepts consultation ID, patient ID, doctor ID, prescription date, and
+remarks as parameters.
+
+Inserts the prescription information into the Prescription table.
+
+Uses SCOPE_IDENTITY() to retrieve and return the newly generated
+prescription_id.
+
+This ID is required when adding individual medicine details.
+
+#### 19. sp_AddPrescriptionItem
+
+**Purpose:**
+
+Adds individual medicine details to an existing prescription.
+
+**Implementation:**
+
+Accepts prescription ID, medicine name, dosage, frequency, duration, and
+instructions as parameters.
+
+Inserts each medicine as a separate record in the PrescriptionItems
+table.
+
+This allows multiple medicines to be associated with one prescription.
+
+#### 20. sp_GetPatientPrescriptions
+
+**Purpose:**
+
+Retrieves the prescription history of a particular patient.
+
+**Implementation:**
+
+Uses INNER JOIN between Prescription, Doctor, and PrescriptionItems
+tables to retrieve prescription information, doctor details, and
+individual medicine details.
+
+The results are filtered using patient_id.
+
+#### 21. sp_GetPrescriptionById
+
+**Purpose:**
+
+Retrieves the complete details of a particular prescription.
+
+**Implementation:**
+
+Uses LEFT JOIN between Prescription and PrescriptionItems tables.
+
+This allows the prescription information to be retrieved even if
+individual medicine records have not yet been added.
+
+The results are filtered using prescription_id.
+
+## 3. Registration ID Generation Strategy
+
+The project uses a shared registration ID approach for both Patient and
+Doctor accounts.
+
+The registration ID is generated through C# code rather than SQL Server
+IDENTITY.
+
+**Implementation Flow:**
+
+1.  The application retrieves the maximum reg_id from the Login table
+    using sp_GetMaxRegId.
+2.  The backend increments the retrieved value by 1.
+3.  The generated ID is passed to the appropriate registration stored
+    procedure.
+4.  The registration procedure inserts the login details into Login.
+5.  The same ID is inserted into the corresponding Patient or Doctor
+    table.
+
+For data consistency, the C# backend will manage ID generation and both
+INSERT operations inside a database transaction.
+
+This approach prevents a partially completed registration and allows the
+same ID to identify the user across the Login and profile tables.
+
+## 4. SQL Operations Used
+
+The following SQL operations were used while developing the stored
+procedures:
+
+-   SELECT -- Retrieves records from database tables.
+-   INSERT -- Adds new records.
+-   UPDATE -- Modifies existing records.
+-   MAX() -- Retrieves the greatest registration ID.
+-   ISNULL() -- Handles empty table results.
+-   INNER JOIN -- Combines related records from multiple tables.
+-   LEFT JOIN -- Retrieves records even when matching child records are
+    unavailable.
+-   LIKE -- Performs partial text searches.
+-   ORDER BY -- Sorts retrieved records.
+-   SCOPE_IDENTITY() -- Retrieves the last generated identity value
+    within the current scope.
+
+## 5. Why Stored Procedures Were Used
+
+Stored procedures were used to keep database operations separate from
+the application code.
+
+Instead of writing SQL queries directly inside API controllers, the
+backend will execute predefined stored procedures.
+
+This approach provides:
+
+-   Better organization of database operations.
+-   Reusability of SQL queries.
+-   Separation between application logic and database operations.
+-   Easier maintenance of database queries.
+-   Simplified integration with ADO.NET.
+
+## 6. Implementation Approach
+
+The project follows a simple ADO.NET-based database access approach.
+
+Stored procedures will be executed from the C# DBclss using:
+
+-   SqlConnection -- Establishes a connection with SQL Server.
+-   SqlCommand -- Executes stored procedures.
+-   CommandType.StoredProcedure -- Specifies that the command is a
+    stored procedure.
+-   SqlParameter -- Passes values to stored procedures.
+-   ExecuteNonQuery() -- Executes INSERT and UPDATE operations.
+-   ExecuteScalar() -- Retrieves a single value.
+-   SqlDataReader -- Reads records returned by SELECT queries.
+
+No Entity Framework or complex repository architecture is used.
+
+## 7. Phase 2 Implementation Summary
+
+The following tasks were successfully completed:
+
+-   Created 21 stored procedures in MediSlotDB.
+-   Implemented patient registration.
+-   Implemented doctor registration.
+-   Implemented login credential validation.
+-   Implemented registration ID retrieval.
+-   Implemented patient profile retrieval.
+-   Implemented doctor listing and specialization-based searching.
+-   Implemented appointment booking and status management.
+-   Implemented patient and doctor appointment retrieval.
+-   Implemented consultation creation and history retrieval.
+-   Implemented prescription creation.
+-   Implemented medicine insertion and prescription retrieval.
+-   Verified that all 21 stored procedures appeared in SQL Server
+    Management Studio.
+
+------------------------------------------------------------------------
+
+# PHASE 3: ASP.NET CORE WEB API SETUP AND IMPLEMENTATION
+
+## 1. Phase Overview
+
+The third phase involved creating the ASP.NET Core Web API project and
+connecting it to the MediSlotDB database.
+
+The API was developed using C# and ADO.NET. Database operations were
+implemented through the DBclss class, which executes the stored
+procedures created during Phase 2.
+
+The main objective was to establish communication between the SQL Server
+database and the application through RESTful API endpoints.
+
+**Project Name:** MediSlotCoreAPI
+
+**Framework:** ASP.NET Core Web API (.NET 8.0)
+
+**IDE:** Visual Studio 2022
+
+**Database:** SQL Server -- MediSlotDB
+
+**Database Connectivity:** ADO.NET
+
+**SQL Client Library:** System.Data.SqlClient
+
+## 2. Project Configuration
+
+An ASP.NET Core Web API project was created using Visual Studio 2022.
+
+The following configurations were selected:
+
+-   Framework: .NET 8.0
+-   Configure for HTTPS: Unchecked
+-   OpenAPI Support: Enabled
+-   Use Controllers: Enabled
+
+Swagger was configured for testing and documenting API endpoints.
+
+## 3. Project Structure
+
+The following folders and files were created:
+
+### Controllers
+
+-   AuthController.cs
+-   PatientController.cs
+-   DoctorController.cs
+
+### Models
+
+-   DBclss.cs
+-   Loginclss.cs
+-   Patientclss.cs
+-   Doctorclss.cs
+
+### DTOs
+
+-   PatientRegisterDTO.cs
+-   DoctorRegisterDTO.cs
+-   LoginDTO.cs
+
+### Other Files
+
+-   Program.cs
+
+## 4. Database Connectivity
+
+The System.Data.SqlClient namespace was used to establish database
+connectivity.
+
+A DBclss class was created inside the Models folder.
+
+The SQL Server connection string was maintained directly inside
+DBclss.cs.
+
+The connection was established using SqlConnection.
+
+ADO.NET was used instead of Entity Framework to execute stored
+procedures and retrieve database records.
+
+## 5. Program.cs Configuration
+
+Program.cs was configured with the following services:
+
+-   AddControllers() -- Enables controller-based API development.
+-   AddCors() -- Configures Cross-Origin Resource Sharing.
+-   AddAuthorization() -- Enables authorization middleware.
+-   AddEndpointsApiExplorer() -- Enables API endpoint discovery.
+-   AddSwaggerGen() -- Enables Swagger documentation.
+
+CORS was configured to allow requests from the Angular development
+server running at http://localhost:4200.
+
+## 6. DTO Implementation
+
+Data Transfer Objects were created to receive information from the
+frontend.
+
+### PatientRegisterDTO
+
+Contains patient login credentials and personal information.
+
+### DoctorRegisterDTO
+
+Contains doctor login credentials and professional information.
+
+### LoginDTO
+
+Contains username and password for authentication.
+
+DTOs were used to transfer only the required information between the
+frontend and backend.
+
+## 7. Registration ID Generation
+
+A shared registration ID approach was implemented for patient and doctor
+registration.
+
+The ID generation process was handled in C#.
+
+The backend executes sp_GetMaxRegId to retrieve the maximum registration
+ID and increments it by 1.
+
+The generated ID is then passed to the appropriate registration stored
+procedure.
+
+The same ID is inserted into the Login table and the corresponding
+Patient or Doctor table.
+
+A SQL transaction was used to manage ID generation and registration
+insertion.
+
+This ensures that the registration ID and profile information are
+inserted as part of the same database transaction.
+
+## 8. Patient Registration Implementation
+
+The InsertPatientDB() method was created inside DBclss.cs.
+
+It executes the following stored procedures:
+
+-   sp_GetMaxRegId
+-   sp_PatientRegister
+
+The registration process involves:
+
+1.  Opening the SQL Server connection.
+2.  Beginning a transaction.
+3.  Retrieving the maximum registration ID.
+4.  Generating the next registration ID.
+5.  Passing patient details to sp_PatientRegister.
+6.  Executing the stored procedure.
+7.  Committing the transaction after successful insertion.
+
+An API endpoint was created in AuthController to receive patient
+registration requests.
+
+**Endpoint:** POST /Auth/PatientRegister
+
+## 9. Doctor Registration Implementation
+
+The InsertDoctorDB() method was created inside DBclss.cs.
+
+It executes:
+
+-   sp_GetMaxRegId
+-   sp_DoctorRegister
+
+The same registration ID generation and transaction approach used for
+patient registration was implemented for doctors.
+
+An API endpoint was created to handle doctor registration.
+
+**Endpoint:** POST /Auth/DoctorRegister
+
+## 10. Login Implementation
+
+A Loginclss model was created to hold the login information returned by
+the database.
+
+The LoginDB() method was implemented inside DBclss.cs.
+
+It executes sp_Login using username and password as parameters.
+
+SqlDataReader was used to retrieve:
+
+-   reg_id
+-   username
+-   role
+
+An API endpoint was created in AuthController.
+
+**Endpoint:** POST /Auth/Login
+
+The API returns the user's registration ID, username, role and login
+status when the credentials are valid.
+
+## 11. Patient Profile Retrieval
+
+A Patientclss model was created to represent patient profile
+information.
+
+The SelectPatientDB() method was implemented to execute
+sp_GetPatientProfile.
+
+SqlDataReader was used to retrieve the patient's profile information.
+
+A GET endpoint was created inside PatientController.
+
+**Endpoint:** GET /Patient/GetProfile/{id}
+
+The endpoint retrieves patient details using the patient registration
+ID.
+
+## 12. Doctor Profile Retrieval
+
+A Doctorclss model was created to represent doctor information.
+
+The SelectDoctorDB() method was implemented to execute sp_GetDoctorById.
+
+SqlDataReader was used to retrieve doctor profile details.
+
+A GET endpoint was created inside DoctorController.
+
+**Endpoint:** GET /Doctor/GetProfile/{id}
+
+The endpoint retrieves doctor information using the doctor ID.
+
+## 13. API Testing
+
+Swagger was used to test the implemented API endpoints.
+
+The following operations were successfully tested:
+
+-   Patient registration.
+-   Doctor registration.
+-   Patient login.
+-   Doctor login.
+-   Invalid login credentials.
+-   Patient profile retrieval.
+-   Doctor profile retrieval.
+
+The registration operations were verified in SQL Server Management
+Studio to confirm that records were inserted into the correct tables
+with matching registration IDs.
+
+All implemented API operations were tested successfully using Swagger.
+
+## 14. Technologies and Programming Concepts Used
+
+-   ASP.NET Core Web API
+-   C#
+-   ADO.NET
+-   System.Data.SqlClient
+-   SqlConnection
+-   SqlCommand
+-   SqlDataReader
+-   SqlTransaction
+-   Stored Procedures
+-   REST API
+-   DTOs
+-   Swagger/OpenAPI
+-   CORS
+
+## 15. Why This Implementation Approach Was Chosen
+
+The project follows a simple controller and DBclss structure.
+
+Controllers receive HTTP requests and return API responses, while DBclss
+handles database connectivity and stored procedure execution.
+
+ADO.NET was chosen to provide direct interaction with SQL Server.
+
+Stored procedures were used to separate SQL database operations from C#
+application logic.
+
+This approach keeps the implementation straightforward and makes it
+easier to understand, test and maintain.
+
+## 16. Phase 3 Implementation Summary
+
+The following tasks were completed:
+
+-   Created the ASP.NET Core Web API project using .NET 8.0.
+-   Installed System.Data.SqlClient.
+-   Configured Program.cs.
+-   Configured CORS for Angular integration.
+-   Created Controllers, Models and DTOs folders.
+-   Implemented DBclss with SQL Server connectivity.
+-   Implemented patient registration.
+-   Implemented doctor registration.
+-   Implemented registration ID generation using C#.
+-   Implemented login functionality.
+-   Implemented patient profile retrieval.
+-   Implemented doctor profile retrieval.
+-   Created the required API endpoints.
+-   Tested all implemented APIs successfully using Swagger.
+
