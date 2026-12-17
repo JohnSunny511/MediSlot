@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MediSlot.Models;
+using Microsoft.AspNetCore.Authorization;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -7,6 +8,7 @@ namespace MediSlot.Controllers
 {
     [Route("Doctor")]
     [ApiController]
+    [Authorize(Roles = "Doctor")]
     public class DoctorController : ControllerBase
     {
 

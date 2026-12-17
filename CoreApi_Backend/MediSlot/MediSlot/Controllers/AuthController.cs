@@ -1,6 +1,10 @@
 ﻿using MediSlot.DTOs;
 using MediSlot.Models;
 using Microsoft.AspNetCore.Mvc;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.IdentityModel.Tokens;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -12,6 +16,14 @@ namespace MediSlot.Controllers
     {
 
         DBclss dbobj = new DBclss();
+
+        private readonly IConfiguration _configuration;
+
+        public AuthController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
 
         // PATIENT REGISTRATION
         [HttpPost]
@@ -54,22 +66,58 @@ namespace MediSlot.Controllers
         [Route("Login")]
         public IActionResult Login([FromBody] LoginDTO obj)
         {
-            Loginclss result = dbobj.LoginDB(obj);
+            Loginclss user = dbobj.LoginDB(obj);
 
-            if (result != null)
+            if (user != null)
             {
-                return Ok(new
+                var authClaims = new List<Claim>
                 {
-                    userId = result.reg_id,
-                    username = result.username,
-                    role = result.role,
-                    message = "Login successful"
-                });
+                    new Claim(ClaimTypes.NameIdentifier, user.reg_id.ToString()),
+                    new Claim("reg_id", user.reg_id.ToString()),
+                    new Claim(ClaimTypes.Role, user.role),
+                    new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                };
+
+                var token = CreateToken(authClaims);
+
+                TokenResponseDTO response = new TokenResponseDTO();
+
+                response.token = new JwtSecurityTokenHandler().WriteToken(token);
+                response.reg_id = user.reg_id;
+                response.role = user.role;
+
+                return Ok(response);
             }
             else
             {
-                return Ok(new { message = "Invalid login" });
+                return Unauthorized("Invalid username or password");
             }
+        }
+
+        private JwtSecurityToken CreateToken(List<Claim> authClaims)
+        {
+            var authSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]!)
+            );
+
+            int.TryParse(
+                _configuration["JWT:TokenValidityInMinutes"],
+                out int tokenValidityInMinutes
+            );
+
+            var token = new JwtSecurityToken
+            (
+                issuer: _configuration["JWT:ValidIssuer"],
+                audience: _configuration["JWT:ValidAudience"],
+                expires: DateTime.UtcNow.AddMinutes(tokenValidityInMinutes),
+                claims: authClaims,
+                signingCredentials: new SigningCredentials(
+                    authSigningKey,
+                    SecurityAlgorithms.HmacSha256
+                )
+            );
+
+            return token;
         }
 
 

@@ -1125,3 +1125,235 @@ The following tasks were completed:
 -   Created the required API endpoints.
 -   Tested all implemented APIs successfully using Swagger.
 
+
+
+
+------------------------------------------------------------------------
+
+
+
+# PHASE 4: JWT AUTHENTICATION AND AUTHORIZATION
+
+## 1. Phase Overview
+
+The fourth phase of the MediSlot project involved implementing JSON Web
+Token (JWT) authentication and role-based authorization in the ASP.NET
+Core Web API.
+
+JWT was implemented to authenticate users after login and control access
+to API endpoints based on their roles.
+
+The implementation followed the same simple JWT approach used in the
+Fincore Core API project.
+
+**Framework:** ASP.NET Core Web API (.NET 8.0)\
+**Authentication:** JWT Bearer Authentication\
+**Authorization:** Role-Based Authorization\
+**API Testing:** Swagger
+
+## 2. JWT Package Installation
+
+The `Microsoft.AspNetCore.Authentication.JwtBearer` NuGet package was
+installed to enable JWT Bearer authentication in the ASP.NET Core Web
+API.
+
+The following namespaces were used:
+
+-   `Microsoft.AspNetCore.Authentication.JwtBearer`
+-   `Microsoft.IdentityModel.Tokens`
+-   `Microsoft.OpenApi.Models`
+-   `System.Text`
+-   `System.Security.Claims`
+-   `System.IdentityModel.Tokens.Jwt`
+
+## 3. JWT Configuration in appsettings.json
+
+JWT settings were added to `appsettings.json`.
+
+The configuration contains:
+
+-   **ValidAudience:** Identifies the intended recipient of the token.
+-   **ValidIssuer:** Identifies the application that issues the token.
+-   **Secret:** Secret key used to sign and validate the JWT.
+-   **TokenValidityInMinutes:** Defines the token's validity period.
+
+The same issuer, audience, and secret values are used during token
+generation and token validation.
+
+## 4. Program.cs Configuration
+
+JWT authentication was configured in `Program.cs` using
+`AddAuthentication()` and `AddJwtBearer()`.
+
+The token validation parameters were configured to validate:
+
+-   Issuer
+-   Audience
+-   Token lifetime
+-   Signing key
+
+`ClockSkew` was set to zero so that the configured token expiry time is
+applied without an additional clock-skew allowance.
+
+Authorization services were registered using `AddAuthorization()`.
+
+The middleware was configured in the following order:
+
+1.  `UseCors()`
+2.  `UseAuthentication()`
+3.  `UseAuthorization()`
+4.  `MapControllers()`
+
+Authentication middleware identifies the user from the supplied JWT.
+Authorization middleware checks whether the authenticated user is
+allowed to access the requested endpoint.
+
+## 5. Swagger Bearer Authorization
+
+Swagger was configured with a Bearer security definition.
+
+This allows a JWT token to be entered through Swagger's Authorize option
+and automatically included in requests to protected endpoints.
+
+The Swagger API title was configured as **MediSlot Core API**.
+
+This made it possible to test authenticated and role-restricted API
+endpoints directly through Swagger.
+
+## 6. TokenResponseDTO Implementation
+
+A `TokenResponseDTO` class was created inside the DTOs folder.
+
+It contains:
+
+-   `token` -- The generated JWT.
+-   `reg_id` -- The user's registration ID.
+-   `role` -- The user's role, either Patient or Doctor.
+
+MediSlot uses `reg_id` as the user identifier because the Login table
+does not contain a separate `login_id` column.
+
+## 7. JWT Token Generation During Login
+
+The existing login implementation was updated to generate a JWT after
+successful credential validation.
+
+The login process works as follows:
+
+1.  The API receives the username and password through `LoginDTO`.
+2.  `DBclss` calls the existing `sp_Login` stored procedure.
+3.  The matching login record is retrieved from the Login table.
+4.  If a matching user is returned, the API creates the JWT claims.
+5.  The `CreateToken()` method generates a signed JWT.
+6.  The API returns the token, registration ID, and role through
+    `TokenResponseDTO`.
+7.  If the login details are invalid, the API returns an Unauthorized
+    response.
+
+The existing `sp_Login` stored procedure was not modified during this
+phase.
+
+## 8. JWT Claims
+
+The following claims were added to the token:
+
+  Claim            Value / Purpose
+  ---------------- ---------------------------------
+  NameIdentifier   User's registration ID
+  reg_id           User's registration ID
+  Role             Patient or Doctor
+  jti              Unique identifier for the token
+
+The role claim is used by ASP.NET Core role-based authorization.
+
+## 9. CreateToken() Method
+
+A `CreateToken()` method was added inside `AuthController`.
+
+The method:
+
+1.  Reads the JWT secret from configuration.
+2.  Creates a symmetric signing key.
+3.  Reads the token validity period.
+4.  Sets the issuer and audience.
+5.  Sets the token expiry time.
+6.  Adds the supplied claims.
+7.  Signs the token using the HMAC SHA-256 algorithm.
+8.  Returns the generated JWT.
+
+The generated token is converted into a string using
+`JwtSecurityTokenHandler`.
+
+## 10. Role-Based Authorization
+
+Authorization was added to the Patient and Doctor controllers using the
+`[Authorize]` attribute.
+
+The Patient controller uses:
+
+`[Authorize(Roles = "Patient")]`
+
+The Doctor controller uses:
+
+`[Authorize(Roles = "Doctor")]`
+
+This restricts the controllers to authenticated users whose JWT role
+claim matches the required role.
+
+A request without a valid token is rejected. An authenticated user with
+the wrong role receives a Forbidden response.
+
+The current implementation checks the user's role at controller level.
+It does not yet perform additional record-ownership checks to ensure
+that a user can access only their own profile or records.
+
+## 11. API Testing
+
+JWT authentication and authorization were tested successfully using
+Swagger.
+
+The following operations were verified:
+
+1.  Patient login and JWT generation.
+2.  Doctor login and JWT generation.
+3.  Copying the generated token into Swagger's Authorize option.
+4.  Accessing the Patient endpoint using a Patient token.
+5.  Accessing the Doctor endpoint using a Doctor token.
+6.  Rejection of requests without a valid token.
+7.  Rejection of requests when a user with the wrong role accesses a
+    protected controller.
+
+All JWT tests were completed successfully.
+
+## 12. Why JWT Was Used
+
+JWT provides a token-based authentication mechanism for the API.
+
+After successful login, the server generates a token containing the
+user's identity and role. The client can send this token with subsequent
+API requests.
+
+The API validates the token and uses its claims to determine whether the
+user is authenticated and whether their role is permitted to access the
+requested endpoint.
+
+Role-based authorization helps separate Patient and Doctor access.
+
+## 13. Phase 4 Implementation Summary
+
+The following tasks were successfully completed:
+
+1.  Installed the JWT Bearer authentication package.
+2.  Added JWT settings to `appsettings.json`.
+3.  Configured JWT authentication in `Program.cs`.
+4.  Configured token validation parameters.
+5.  Configured Swagger Bearer authorization.
+6.  Created `TokenResponseDTO`.
+7.  Updated the login API to generate JWT tokens.
+8.  Implemented the `CreateToken()` method.
+9.  Added user registration ID and role claims.
+10. Added Patient role authorization.
+11. Added Doctor role authorization.
+12. Tested patient and doctor login using JWT.
+13. Verified authorized, unauthorized, and wrong-role API access through
+    Swagger.
