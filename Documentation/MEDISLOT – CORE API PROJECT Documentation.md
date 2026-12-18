@@ -1473,3 +1473,100 @@ No database schema changes or stored procedure modifications were
 required in this phase.
 
 --------------------------------------------------------------------------------------------------------------------
+
+
+
+## Phase 6: Patient Management
+
+**Status:** Completed\
+**Backend:** ASP.NET Core Web API (.NET 8)\
+**Database:** Microsoft SQL Server (`MediSlotDB`)\
+**Data access:** ADO.NET with `System.Data.SqlClient`\
+**Database approach:** Database-First with stored procedures
+
+------------------------------------------------------------------------
+
+## 1. Objective
+
+Phase 6 implemented patient management functionality in the MediSlot
+API:
+
+-   Retrieve an individual patient's profile.
+-   Retrieve the list of registered patients.
+
+## 2. Existing Database Objects Reused
+
+No new tables or stored procedures were created in this phase. The
+following Phase 2 stored procedures were reused:
+
+  Stored procedure         Purpose
+  ------------------------ ------------------------------------------
+  `sp_GetPatientProfile`   Retrieves a patient using the patient ID
+  `sp_GetAllPatients`      Retrieves all registered patients
+
+The existing `Patientclss` model and `SelectPatientDB(int id)` method
+from Phase 3 were reused.
+
+## 3. DBclss Implementation
+
+The following method was added to `DBclss.cs`.
+
+### `SelectAllPatientsDB()`
+
+-   Creates a `List<Patientclss>`.
+-   Executes `sp_GetAllPatients` as a stored procedure.
+-   Reads the returned records using `SqlDataReader`.
+-   Maps patient fields into `Patientclss` objects.
+-   Adds each object to the list and returns the list.
+
+The existing `SelectPatientDB(int id)` method was reused for retrieving
+an individual patient's profile.
+
+## 4. PatientController Implementation
+
+The controller-level authorization was changed to:
+
+`[Authorize]`
+
+Role-based authorization was then applied to the individual endpoints.
+
+  ----------------------------------------------------------------------------------
+  HTTP method       Route                        Allowed role      Purpose
+  ----------------- ---------------------------- ----------------- -----------------
+  GET               `/Patient/GetProfile/{id}`   Patient           Retrieves an
+                                                                   individual
+                                                                   patient profile
+
+  GET               `/Patient/GetAllPatients`    Doctor            Retrieves all
+                                                                   registered
+                                                                   patients
+  ----------------------------------------------------------------------------------
+
+The profile endpoint retains the existing `SelectPatientDB(int id)`
+DBclss method. The new patient-list endpoint calls
+`SelectAllPatientsDB()`.
+
+## 5. Testing and Verification
+
+All Phase 6 tests were completed successfully in Swagger.
+
+  Test                             Result
+  -------------------------------- ----------------------
+  Patient token → GetProfile       Passed
+  Doctor token → GetProfile        Rejected as expected
+  Doctor token → GetAllPatients    Passed
+  Patient token → GetAllPatients   Rejected as expected
+  No token → either endpoint       Rejected as expected
+
+## 6. Phase 6 Outcome
+
+Patient management functionality is implemented and verified. Patients
+can access their profile, while doctors can retrieve the patient
+directory. Both endpoints require a valid JWT token and enforce the
+intended role restrictions.
+
+No database schema changes or stored procedure modifications were
+required in this phase.
+
+---------------------------------------------------------------------------------------------------------------------------
+

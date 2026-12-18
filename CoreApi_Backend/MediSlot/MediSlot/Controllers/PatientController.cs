@@ -8,7 +8,7 @@ namespace MediSlot.Controllers
 {
     [Route("Patient")]
     [ApiController]
-    [Authorize(Roles = "Patient")]
+    [Authorize]
     public class PatientController : ControllerBase
     {
 
@@ -18,6 +18,7 @@ namespace MediSlot.Controllers
         // GET PATIENT PROFILE
         [HttpGet]
         [Route("GetProfile/{id}")]
+        [Authorize(Roles = "Patient")]
         public IActionResult GetProfile(int id)
         {
             Patientclss result = dbobj.SelectPatientDB(id);
@@ -27,13 +28,18 @@ namespace MediSlot.Controllers
 
 
 
-        // GET: api/<PatientController>
+        [Authorize(Roles = "Doctor")]
         [HttpGet]
-        public IEnumerable<string> Get()
+        [Route("GetAllPatients")]
+        public List<Patientclss> GetAllPatients()
         {
-            return new string[] { "value1", "value2" };
+            List<Patientclss> lst = new List<Patientclss>();
+
+            lst = dbobj.SelectAllPatientsDB();
+
+            return lst;
         }
 
-        
+
     }
 }

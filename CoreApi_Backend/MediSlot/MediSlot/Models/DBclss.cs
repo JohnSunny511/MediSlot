@@ -300,5 +300,38 @@ namespace MediSlot.Models
         }
 
 
+
+        public List<Patientclss> SelectAllPatientsDB()
+        {
+            List<Patientclss> lst = new List<Patientclss>();
+
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_GetAllPatients", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                Patientclss obj = new Patientclss();
+
+                obj.patient_id = Convert.ToInt32(dr["patient_id"]);
+                obj.patient_name = dr["patient_name"].ToString();
+                obj.dob = Convert.ToDateTime(dr["dob"]);
+                obj.gender = dr["gender"].ToString();
+                obj.phone = dr["phone"].ToString();
+                obj.email = dr["email"].ToString();
+                obj.address = dr["address"].ToString();
+
+                lst.Add(obj);
+            }
+
+            con.Close();
+
+            return lst;
+        }
+
+
     }
 }
