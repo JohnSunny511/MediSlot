@@ -8,7 +8,7 @@ namespace MediSlot.Controllers
 {
     [Route("Doctor")]
     [ApiController]
-    [Authorize(Roles = "Doctor")]
+    [Authorize]
     public class DoctorController : ControllerBase
     {
 
@@ -28,13 +28,39 @@ namespace MediSlot.Controllers
 
 
 
-        // GET: api/<DoctorController>
+        
+
+
         [HttpGet]
-        public IEnumerable<string> Get()
+        [Route("GetAllDoctors")]
+        public List<Doctorclss> GetAllDoctors()
         {
-            return new string[] { "value1", "value2" };
+            List<Doctorclss> lst = new List<Doctorclss>();
+
+            lst = dbobj.SelectAllDoctorsDB();
+
+            return lst;
         }
 
-        
+
+
+        [HttpGet]
+        [Route("GetDoctorById/{id}")]
+        public Doctorclss GetDoctorById(int id)
+        {
+            return dbobj.SelectDoctorDB(id);
+        }
+
+
+
+
+        [HttpGet]
+        [Route("SearchDoctors/{specialization}")]
+        public List<Doctorclss> SearchDoctors(string specialization)
+        {
+            return dbobj.SearchDoctorsDB(specialization);
+        }
+
+
     }
 }

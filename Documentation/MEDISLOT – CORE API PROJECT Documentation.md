@@ -1357,3 +1357,119 @@ The following tasks were successfully completed:
 12. Tested patient and doctor login using JWT.
 13. Verified authorized, unauthorized, and wrong-role API access through
     Swagger.
+
+
+----------------------------------------------------------------------------------------------------------------
+
+
+
+## Phase 5: Doctor Management
+
+**Status:** Completed\
+**Backend:** ASP.NET Core Web API (.NET 8)\
+**Database:** Microsoft SQL Server (`MediSlotDB`)\
+**Data access:** ADO.NET with `System.Data.SqlClient`\
+**Database approach:** Database-First with stored procedures
+
+------------------------------------------------------------------------
+
+## 1. Objective
+
+Phase 5 implemented doctor directory functionality in the MediSlot API.
+Authenticated users can retrieve the list of registered doctors,
+retrieve a doctor by ID, and search doctors by specialization.
+
+## 2. Existing Database Objects Reused
+
+No new tables or stored procedures were created in this phase. The
+following Phase 2 stored procedures were reused:
+
+  Stored procedure     Purpose
+  -------------------- ----------------------------------------
+  `sp_GetAllDoctors`   Retrieves all registered doctors
+  `sp_GetDoctorById`   Retrieves a doctor using the doctor ID
+  `sp_SearchDoctors`   Searches doctors by specialization
+
+The existing `Doctorclss` model and `SelectDoctorDB(int id)` method from
+Phase 3 were also reused.
+
+## 3. DBclss Implementation
+
+Two methods were added to `DBclss.cs`.
+
+### 3.1 `SelectAllDoctorsDB()`
+
+-   Creates a `List<Doctorclss>`.
+-   Executes `sp_GetAllDoctors` as a stored procedure.
+-   Reads returned records using `SqlDataReader`.
+-   Maps doctor fields into `Doctorclss` objects.
+-   Adds each object to the list and returns the list.
+
+### 3.2 `SearchDoctorsDB(string specialization)`
+
+-   Creates a `List<Doctorclss>`.
+-   Executes `sp_SearchDoctors` as a stored procedure.
+-   Passes the specialization through the `@specialization` parameter.
+-   Reads matching records and maps them into `Doctorclss` objects.
+-   Returns the resulting list.
+
+### 3.3 Existing `SelectDoctorDB(int id)`
+
+The existing method from Phase 3 was reused to retrieve a doctor by ID
+through `sp_GetDoctorById`. No duplicate method or stored procedure was
+necessary.
+
+## 4. DoctorController Implementation
+
+The following API endpoints were added:
+
+  ------------------------------------------------------------------------------------------
+  HTTP method             Route                                      Purpose
+  ----------------------- ------------------------------------------ -----------------------
+  GET                     `/Doctor/GetAllDoctors`                    Retrieves all doctors
+
+  GET                     `/Doctor/GetDoctorById/{id}`               Retrieves a doctor by
+                                                                     ID
+
+  GET                     `/Doctor/SearchDoctors/{specialization}`   Searches doctors by
+                                                                     specialization
+  ------------------------------------------------------------------------------------------
+
+The existing `/Doctor/GetProfile/{id}` endpoint was retained.
+
+### Authorization update
+
+The controller-level authorization was changed from:
+
+`[Authorize(Roles = "Doctor")]`
+
+to:
+
+`[Authorize]`
+
+This allows authenticated Patient and Doctor users to access the doctor
+directory. A valid JWT token is still required.
+
+## 5. Testing and Verification
+
+All Phase 5 tests were completed successfully in Swagger.
+
+  Test                                          Result
+  --------------------------------------------- ----------------------
+  Retrieve all doctors                          Passed
+  Retrieve doctor by ID                         Passed
+  Search doctors by specialization              Passed
+  Access doctor directory using Patient token   Passed
+  Access doctor directory using Doctor token    Passed
+  Access without a token                        Rejected as expected
+
+## 6. Phase 5 Outcome
+
+Doctor directory functionality is implemented and verified. Patients and
+doctors can access the doctor listing, individual doctor details, and
+specialization search using authenticated API requests.
+
+No database schema changes or stored procedure modifications were
+required in this phase.
+
+--------------------------------------------------------------------------------------------------------------------

@@ -229,7 +229,76 @@ namespace MediSlot.Models
 
 
 
-        
+
+        public List<Doctorclss> SelectAllDoctorsDB()
+        {
+            List<Doctorclss> lst = new List<Doctorclss>();
+
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_GetAllDoctors", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                Doctorclss obj = new Doctorclss();
+
+                obj.doctor_id = Convert.ToInt32(dr["doctor_id"]);
+                obj.doctor_name = dr["doctor_name"].ToString();
+                obj.specialization = dr["specialization"].ToString();
+                obj.qualification = dr["qualification"].ToString();
+                obj.experience_years = Convert.ToInt32(dr["experience_years"]);
+                obj.consultation_fee = Convert.ToDecimal(dr["consultation_fee"]);
+                obj.phone = dr["phone"].ToString();
+                obj.email = dr["email"].ToString();
+
+                lst.Add(obj);
+            }
+
+            con.Close();
+
+            return lst;
+        }
+
+
+
+
+        public List<Doctorclss> SearchDoctorsDB(string specialization)
+        {
+            List<Doctorclss> lst = new List<Doctorclss>();
+
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_SearchDoctors", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@specialization", specialization);
+
+            SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                Doctorclss obj = new Doctorclss();
+
+                obj.doctor_id = Convert.ToInt32(dr["doctor_id"]);
+                obj.doctor_name = dr["doctor_name"].ToString();
+                obj.specialization = dr["specialization"].ToString();
+                obj.qualification = dr["qualification"].ToString();
+                obj.experience_years = Convert.ToInt32(dr["experience_years"]);
+                obj.consultation_fee = Convert.ToDecimal(dr["consultation_fee"]);
+                obj.phone = dr["phone"].ToString();
+                obj.email = dr["email"].ToString();
+
+                lst.Add(obj);
+            }
+
+            con.Close();
+
+            return lst;
+        }
+
 
     }
 }
