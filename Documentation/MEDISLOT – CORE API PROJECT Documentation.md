@@ -1570,3 +1570,135 @@ required in this phase.
 
 ---------------------------------------------------------------------------------------------------------------------------
 
+
+
+## Phase 7: Appointment Management
+
+**Status:** Completed and tested\
+**Backend:** ASP.NET Core Web API (.NET 8)\
+**Database:** Microsoft SQL Server (`MediSlotDB`)\
+**Data access:** ADO.NET with `System.Data.SqlClient`\
+**Database approach:** Database-First with stored procedures
+
+## 1. Objective
+
+Phase 7 implemented appointment management functionality. Patients can
+book appointments and view their appointments. Doctors can view
+appointments assigned to them and update appointment statuses. Both
+authenticated roles can retrieve appointment details by ID.
+
+## 2. Models and DTOs
+
+The following classes were added:
+
+-   `Appointmentclss.cs`: Represents appointment information, including
+    appointment ID, patient ID, doctor ID, date, time, reason, status,
+    and relevant display fields.
+-   `BookAppointmentDTO.cs`: Contains the patient ID, doctor ID,
+    appointment date, appointment time, and reason required to book an
+    appointment.
+-   `UpdateAppointmentStatusDTO.cs`: Contains the appointment ID and new
+    status.
+
+## 3. DBclss Implementation
+
+The following methods were added to `DBclss.cs`:
+
+  ----------------------------------------------------------------------------------------
+  Method                            Stored procedure               Purpose
+  --------------------------------- ------------------------------ -----------------------
+  `BookAppointmentDB()`             `sp_BookAppointment`           Books an appointment
+
+  `SelectPatientAppointmentsDB()`   `sp_GetPatientAppointments`    Retrieves appointments
+                                                                   for a patient
+
+  `SelectDoctorAppointmentsDB()`    `sp_GetDoctorAppointments`     Retrieves appointments
+                                                                   for a doctor
+
+  `SelectAppointmentDB()`           `sp_GetAppointmentById`        Retrieves an
+                                                                   appointment by ID
+
+  `UpdateAppointmentStatusDB()`     `sp_UpdateAppointmentStatus`   Updates appointment
+                                                                   status
+  ----------------------------------------------------------------------------------------
+
+All methods use ADO.NET and execute existing stored procedures. No
+stored procedure changes were required.
+
+### Doctor appointment result mapping correction
+
+During testing, `sp_GetDoctorAppointments` did not return a `doctor_id`
+column in its result set. The initial mapping attempted to read
+`dr["doctor_id"]`, causing an `IndexOutOfRangeException`.
+
+The mapping was corrected to use the `doctor_id` parameter already
+passed into the method:
+
+`obj.doctor_id = doctor_id;`
+
+This resolved the result-column mapping issue without modifying the
+stored procedure.
+
+## 4. AppointmentController Implementation
+
+The `AppointmentController.cs` controller was created with these
+endpoints:
+
+  ------------------------------------------------------------------------------------------------------
+  HTTP method       Route                                            Allowed role      Purpose
+  ----------------- ------------------------------------------------ ----------------- -----------------
+  POST              `/api/Appointment/BookAppointment`               Patient           Books an
+                                                                                       appointment
+
+  GET               `/api/Appointment/GetPatientAppointments/{id}`   Patient           Retrieves patient
+                                                                                       appointments
+
+  GET               `/api/Appointment/GetDoctorAppointments/{id}`    Doctor            Retrieves doctor
+                                                                                       appointments
+
+  GET               `/api/Appointment/GetAppointmentById/{id}`       Patient and       Retrieves
+                                                                     Doctor            appointment
+                                                                                       details
+
+  PUT               `/api/Appointment/UpdateAppointmentStatus`       Doctor            Updates
+                                                                                       appointment
+                                                                                       status
+  ------------------------------------------------------------------------------------------------------
+
+All endpoints require a valid JWT token. Role-based authorization is
+applied to the relevant operations.
+
+## 5. Testing and Verification
+
+All Phase 7 endpoint and authorization tests passed in Swagger.
+
+  Test                                              Result
+  ------------------------------------------------- ----------------------
+  Book appointment using Patient token              Passed
+  Get patient appointments using Patient token      Passed
+  Get doctor appointments using Doctor token        Passed
+  Get appointment by ID using an authorized token   Passed
+  Update appointment status using Doctor token      Passed
+  Incorrect role access                             Rejected as expected
+  Request without a token                           Rejected as expected
+
+The doctor appointment result mapping issue was corrected and the
+endpoint was retested successfully.
+
+## 6. Phase 7 Outcome
+
+Appointment management functionality is implemented and verified.
+Patients can book and view appointments, while doctors can view their
+appointments and update appointment statuses. Both roles can retrieve
+appointment details by ID.
+
+No database schema changes or stored procedure modifications were
+required in this phase.
+
+-------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+

@@ -333,5 +333,167 @@ namespace MediSlot.Models
         }
 
 
+
+        public string BookAppointmentDB(BookAppointmentDTO obj)
+        {
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_BookAppointment", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@patient_id", obj.patient_id);
+            cmd.Parameters.AddWithValue("@doctor_id", obj.doctor_id);
+            cmd.Parameters.AddWithValue("@appointment_date", obj.appointment_date);
+            cmd.Parameters.AddWithValue("@appointment_time", obj.appointment_time);
+            cmd.Parameters.AddWithValue("@reason", obj.reason);
+
+            cmd.ExecuteNonQuery();
+
+            con.Close();
+
+            return "Appointment Booked Successfully";
+        }
+
+
+        public List<Appointmentclss> SelectPatientAppointmentsDB(int patient_id)
+        {
+            List<Appointmentclss> lst = new List<Appointmentclss>();
+
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_GetPatientAppointments", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@patient_id", patient_id);
+
+            SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                Appointmentclss obj = new Appointmentclss();
+
+                obj.appointment_id = Convert.ToInt32(dr["appointment_id"]);
+                obj.patient_id = Convert.ToInt32(dr["patient_id"]);
+                obj.doctor_id = Convert.ToInt32(dr["doctor_id"]);
+                obj.doctor_name = dr["doctor_name"].ToString();
+                obj.specialization = dr["specialization"].ToString();
+                obj.appointment_date = Convert.ToDateTime(dr["appointment_date"]);
+                obj.appointment_time = (TimeSpan)dr["appointment_time"];
+                obj.reason = dr["reason"].ToString();
+                obj.status = dr["status"].ToString();
+
+                lst.Add(obj);
+            }
+
+            con.Close();
+
+            return lst;
+        }
+
+
+
+
+
+
+        public List<Appointmentclss> SelectDoctorAppointmentsDB(int doctor_id)
+        {
+            List<Appointmentclss> lst = new List<Appointmentclss>();
+
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_GetDoctorAppointments", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@doctor_id", doctor_id);
+
+            SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                Appointmentclss obj = new Appointmentclss();
+
+                obj.appointment_id = Convert.ToInt32(dr["appointment_id"]);
+                obj.patient_id = Convert.ToInt32(dr["patient_id"]);
+                obj.doctor_id = doctor_id;
+                obj.patient_name = dr["patient_name"].ToString();
+                obj.appointment_date = Convert.ToDateTime(dr["appointment_date"]);
+                obj.appointment_time = (TimeSpan)dr["appointment_time"];
+                obj.reason = dr["reason"].ToString();
+                obj.status = dr["status"].ToString();
+
+                lst.Add(obj);
+            }
+
+            con.Close();
+
+            return lst;
+        }
+
+
+
+
+
+
+        public Appointmentclss SelectAppointmentDB(int appointment_id)
+        {
+            Appointmentclss obj = new Appointmentclss();
+
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_GetAppointmentById", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@appointment_id", appointment_id);
+
+            SqlDataReader dr = cmd.ExecuteReader();
+
+            if (dr.Read())
+            {
+                obj.appointment_id = Convert.ToInt32(dr["appointment_id"]);
+                obj.patient_id = Convert.ToInt32(dr["patient_id"]);
+                obj.doctor_id = Convert.ToInt32(dr["doctor_id"]);
+                obj.appointment_date = Convert.ToDateTime(dr["appointment_date"]);
+                obj.appointment_time = (TimeSpan)dr["appointment_time"];
+                obj.reason = dr["reason"].ToString();
+                obj.status = dr["status"].ToString();
+            }
+
+            con.Close();
+
+            return obj;
+        }
+
+
+
+
+
+
+        public string UpdateAppointmentStatusDB(UpdateAppointmentStatusDTO obj)
+        {
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_UpdateAppointmentStatus", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@appointment_id", obj.appointment_id);
+            cmd.Parameters.AddWithValue("@status", obj.status);
+
+            cmd.ExecuteNonQuery();
+
+            con.Close();
+
+            return "Appointment Status Updated Successfully";
+        }
+
+
+
+
+
+
+
+
+
+
+
     }
 }
