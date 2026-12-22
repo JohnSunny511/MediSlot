@@ -488,6 +488,108 @@ namespace MediSlot.Models
 
 
 
+        public string AddConsultationDB(AddConsultationDTO obj)
+        {
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_AddConsultation", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@appointment_id", obj.appointment_id);
+            cmd.Parameters.AddWithValue("@patient_id", obj.patient_id);
+            cmd.Parameters.AddWithValue("@doctor_id", obj.doctor_id);
+            cmd.Parameters.AddWithValue("@symptoms", obj.symptoms);
+            cmd.Parameters.AddWithValue("@diagnosis", obj.diagnosis);
+            cmd.Parameters.AddWithValue("@doctor_notes", obj.doctor_notes);
+            cmd.Parameters.AddWithValue("@consultation_date", obj.consultation_date);
+
+            cmd.ExecuteNonQuery();
+
+            con.Close();
+
+            return "Consultation Added Successfully";
+        }
+
+
+
+
+
+        public List<Consultationclss> SelectPatientConsultationsDB(int patient_id)
+        {
+            List<Consultationclss> lst = new List<Consultationclss>();
+
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_GetPatientConsultations", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@patient_id", patient_id);
+
+            SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                Consultationclss obj = new Consultationclss();
+
+                obj.consultation_id = Convert.ToInt32(dr["consultation_id"]);
+                obj.appointment_id = Convert.ToInt32(dr["appointment_id"]);
+                obj.patient_id = Convert.ToInt32(dr["patient_id"]);
+                obj.doctor_id = Convert.ToInt32(dr["doctor_id"]);
+                obj.doctor_name = dr["doctor_name"].ToString();
+                obj.specialization = dr["specialization"].ToString();
+                obj.symptoms = dr["symptoms"].ToString();
+                obj.diagnosis = dr["diagnosis"].ToString();
+                obj.doctor_notes = dr["doctor_notes"].ToString();
+                obj.consultation_date = Convert.ToDateTime(dr["consultation_date"]);
+
+                lst.Add(obj);
+            }
+
+            con.Close();
+
+            return lst;
+        }
+
+
+
+
+        public List<Consultationclss> SelectDoctorConsultationsDB(int doctor_id)
+        {
+            List<Consultationclss> lst = new List<Consultationclss>();
+
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_GetDoctorConsultations", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@doctor_id", doctor_id);
+
+            SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                Consultationclss obj = new Consultationclss();
+
+                obj.consultation_id = Convert.ToInt32(dr["consultation_id"]);
+                obj.appointment_id = Convert.ToInt32(dr["appointment_id"]);
+                obj.patient_id = Convert.ToInt32(dr["patient_id"]);
+                obj.doctor_id = doctor_id;
+                obj.patient_name = dr["patient_name"].ToString();
+                obj.symptoms = dr["symptoms"].ToString();
+                obj.diagnosis = dr["diagnosis"].ToString();
+                obj.doctor_notes = dr["doctor_notes"].ToString();
+                obj.consultation_date = Convert.ToDateTime(dr["consultation_date"]);
+
+                lst.Add(obj);
+            }
+
+            con.Close();
+
+            return lst;
+        }
+
+
+
 
 
 

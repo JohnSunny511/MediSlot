@@ -1698,6 +1698,97 @@ required in this phase.
 -------------------------------------------------------------------------------------------------------------------------------
 
 
+## Phase 8: Consultation Management
+
+**Status:** Completed and tested\
+**Backend:** ASP.NET Core Web API (.NET 8)\
+**Project namespaces:** `MediSlot.Models` and `MediSlot.DTOs`\
+**Database:** Microsoft SQL Server (`MediSlotDB`)\
+**Data access:** ADO.NET with `System.Data.SqlClient`
+
+## 1. Objective
+
+Phase 8 implemented consultation management. Doctors can add
+consultation details, patients can retrieve their consultation history,
+and doctors can retrieve consultations they have conducted.
+
+## 2. Models and DTOs
+
+Created: - `Consultationclss.cs` in the `MediSlot.Models` namespace. -
+`AddConsultationDTO.cs` in the `MediSlot.DTOs` namespace.
+
+## 3. DBclss Implementation
+
+Added the following methods using the existing stored procedures:
+
+  -----------------------------------------------------------------------------------------
+  Method                             Stored procedure               Purpose
+  ---------------------------------- ------------------------------ -----------------------
+  `AddConsultationDB()`              `sp_AddConsultation`           Adds consultation
+                                                                    details
+
+  `SelectPatientConsultationsDB()`   `sp_GetPatientConsultations`   Retrieves patient
+                                                                    consultation history
+
+  `SelectDoctorConsultationsDB()`    `sp_GetDoctorConsultations`    Retrieves doctor
+                                                                    consultation history
+  -----------------------------------------------------------------------------------------
+
+No stored procedure changes were required.
+
+### Doctor ID result mapping
+
+The doctor consultation result set does not include a `doctor_id`
+column. The model property is populated from the method parameter:
+
+`obj.doctor_id = doctor_id;`
+
+## 4. ConsultationController Implementation
+
+  --------------------------------------------------------------------------------------------------------
+  HTTP method       Route                                              Allowed role      Purpose
+  ----------------- -------------------------------------------------- ----------------- -----------------
+  POST              `/api/Consultation/AddConsultation`                Doctor            Adds consultation
+                                                                                         details
+
+  GET               `/api/Consultation/GetPatientConsultations/{id}`   Patient           Retrieves patient
+                                                                                         consultation
+                                                                                         history
+
+  GET               `/api/Consultation/GetDoctorConsultations/{id}`    Doctor            Retrieves doctor
+                                                                                         consultation
+                                                                                         history
+  --------------------------------------------------------------------------------------------------------
+
+All endpoints require a valid JWT token and enforce the specified role.
+
+## 5. Testing and Verification
+
+All Phase 8 endpoint and authorization tests passed in Swagger.
+
+  Test                                            Result
+  ----------------------------------------------- ----------------------
+  Add consultation using Doctor token             Passed
+  Get patient consultations using Patient token   Passed
+  Get doctor consultations using Doctor token     Passed
+  Patient token → AddConsultation                 Rejected as expected
+  Doctor token → GetPatientConsultations          Rejected as expected
+  Patient token → GetDoctorConsultations          Rejected as expected
+  Request without a token                         Rejected as expected
+
+## 6. Phase 8 Outcome
+
+Consultation management functionality is implemented and verified.
+Doctors can add consultation records, patients can view their
+consultation history, and doctors can view consultations they have
+conducted.
+
+
+
+
+--------------------------------------------------------------------------------------------------------------------------
+
+
 
 
 
