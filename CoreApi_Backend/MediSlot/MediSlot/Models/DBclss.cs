@@ -590,6 +590,133 @@ namespace MediSlot.Models
 
 
 
+        public int CreatePrescriptionDB(PrescriptionCreateDTO obj)
+        {
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_CreatePrescription", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@consultation_id", obj.consultation_id);
+            cmd.Parameters.AddWithValue("@patient_id", obj.patient_id);
+            cmd.Parameters.AddWithValue("@doctor_id", obj.doctor_id);
+            cmd.Parameters.AddWithValue("@prescription_date", obj.prescription_date);
+            cmd.Parameters.AddWithValue("@remarks", obj.remarks);
+
+            int prescription_id = Convert.ToInt32(cmd.ExecuteScalar());
+
+            con.Close();
+
+            return prescription_id;
+        }
+
+
+
+        public string AddPrescriptionItemDB(PrescriptionItemDTO obj)
+        {
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_AddPrescriptionItem", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@prescription_id", obj.prescription_id);
+            cmd.Parameters.AddWithValue("@medicine_name", obj.medicine_name);
+            cmd.Parameters.AddWithValue("@dosage", obj.dosage);
+            cmd.Parameters.AddWithValue("@frequency", obj.frequency);
+            cmd.Parameters.AddWithValue("@duration", obj.duration);
+            cmd.Parameters.AddWithValue("@instructions", obj.instructions);
+
+            cmd.ExecuteNonQuery();
+
+            con.Close();
+
+            return "Prescription Item Added Successfully";
+        }
+
+
+
+
+        public List<Prescriptionclss> SelectPatientPrescriptionsDB(int patient_id)
+        {
+            List<Prescriptionclss> lst = new List<Prescriptionclss>();
+
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_GetPatientPrescriptions", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@patient_id", patient_id);
+
+            SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                Prescriptionclss obj = new Prescriptionclss();
+
+                obj.prescription_id = Convert.ToInt32(dr["prescription_id"]);
+                obj.consultation_id = Convert.ToInt32(dr["consultation_id"]);
+                obj.patient_id = patient_id;
+                obj.prescription_date = Convert.ToDateTime(dr["prescription_date"]);
+                obj.remarks = dr["remarks"].ToString();
+                obj.doctor_name = dr["doctor_name"].ToString();
+
+                obj.item_id = Convert.ToInt32(dr["item_id"]);
+                obj.medicine_name = dr["medicine_name"].ToString();
+                obj.dosage = dr["dosage"].ToString();
+                obj.frequency = dr["frequency"].ToString();
+                obj.duration = dr["duration"].ToString();
+                obj.instructions = dr["instructions"].ToString();
+
+                lst.Add(obj);
+            }
+
+            con.Close();
+
+            return lst;
+        }
+
+
+
+        public List<Prescriptionclss> SelectPrescriptionByIdDB(int prescription_id)
+        {
+            List<Prescriptionclss> lst = new List<Prescriptionclss>();
+
+            con.Open();
+
+            SqlCommand cmd = new SqlCommand("sp_GetPrescriptionById", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@prescription_id", prescription_id);
+
+            SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                Prescriptionclss obj = new Prescriptionclss();
+
+                obj.prescription_id = Convert.ToInt32(dr["prescription_id"]);
+                obj.consultation_id = Convert.ToInt32(dr["consultation_id"]);
+                obj.patient_id = Convert.ToInt32(dr["patient_id"]);
+                obj.doctor_id = Convert.ToInt32(dr["doctor_id"]);
+                obj.prescription_date = Convert.ToDateTime(dr["prescription_date"]);
+                obj.remarks = dr["remarks"].ToString();
+
+                obj.item_id = Convert.ToInt32(dr["item_id"]);
+                obj.medicine_name = dr["medicine_name"].ToString();
+                obj.dosage = dr["dosage"].ToString();
+                obj.frequency = dr["frequency"].ToString();
+                obj.duration = dr["duration"].ToString();
+                obj.instructions = dr["instructions"].ToString();
+
+                lst.Add(obj);
+            }
+
+            con.Close();
+
+            return lst;
+        }
+
+
 
 
 

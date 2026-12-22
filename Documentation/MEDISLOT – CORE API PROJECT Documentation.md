@@ -1789,6 +1789,182 @@ conducted.
 --------------------------------------------------------------------------------------------------------------------------
 
 
+## Phase 9: Prescription Management
+
+**Status:** Completed and tested\
+**Backend:** ASP.NET Core Web API (.NET 8)\
+**Project namespaces:** `MediSlot.DTOs` and `MediSlot.Models`\
+**Database:** Microsoft SQL Server (`MediSlotDB`)\
+**Data access:** ADO.NET using `System.Data.SqlClient`\
+**Approach:** Database-First with stored procedures
+
+## 1. Objective
+
+Phase 9 implemented prescription management. Doctors can create
+prescriptions and add medicine items. Patients can retrieve their
+prescriptions, and authenticated patients or doctors can retrieve a
+prescription by ID.
+
+## 2. Existing Stored Procedures Reused
+
+  -----------------------------------------------------------------------
+  Stored procedure                    Purpose
+  ----------------------------------- -----------------------------------
+  `sp_CreatePrescription`             Creates a prescription and returns
+                                      its generated ID
+
+  `sp_AddPrescriptionItem`            Adds a medicine item to a
+                                      prescription
+
+  `sp_GetPatientPrescriptions`        Retrieves prescriptions belonging
+                                      to a patient
+
+  `sp_GetPrescriptionById`            Retrieves a prescription and its
+                                      medicine items by ID
+  -----------------------------------------------------------------------
+
+The existing procedures were reused because their database operations
+were already created in Phase 2. This avoids duplicating SQL logic in
+the API and maintains the database-first approach. No procedure changes
+were needed.
+
+## 3. Model and DTO Design
+
+### `Prescriptionclss.cs` -- `MediSlot.Models`
+
+Represents prescription and medicine-item information returned by the
+API. It maps the columns returned by the retrieval procedures into a C#
+object that ASP.NET Core can serialize into JSON.
+
+Prescription and medicine-item properties are included in the same model
+because the retrieval procedures return prescription information
+together with its medicine-item rows. A list can therefore represent
+prescriptions with multiple items without adding a nested object
+structure.
+
+### `PrescriptionCreateDTO.cs` -- `MediSlot.DTOs`
+
+Contains `consultation_id`, `patient_id`, `doctor_id`,
+`prescription_date`, and `remarks`.
+
+A DTO is used because these are the fields accepted when creating a
+prescription. Database-generated values such as `prescription_id` and
+medicine-item details are not part of this request. Separating input
+data from the response model makes the request shape specific to this
+operation.
+
+### `PrescriptionItemDTO.cs` -- `MediSlot.DTOs`
+
+Contains `prescription_id`, `medicine_name`, `dosage`, `frequency`,
+`duration`, and `instructions`.
+
+A separate DTO is used because adding a medicine item is a distinct
+operation with different input fields and a different stored procedure.
+Separate request types avoid combining unrelated inputs into one
+oversized DTO.
+
+## 4. DBclss Implementation
+
+  -----------------------------------------------------------------------------------------
+  Method                             Stored procedure               Purpose
+  ---------------------------------- ------------------------------ -----------------------
+  `CreatePrescriptionDB()`           `sp_CreatePrescription`        Creates a prescription
+                                                                    and returns its ID
+
+  `AddPrescriptionItemDB()`          `sp_AddPrescriptionItem`       Adds a medicine item
+
+  `SelectPatientPrescriptionsDB()`   `sp_GetPatientPrescriptions`   Retrieves a patient's
+                                                                    prescriptions
+
+  `SelectPrescriptionByIdDB()`       `sp_GetPrescriptionById`       Retrieves a
+                                                                    prescription by ID
+  -----------------------------------------------------------------------------------------
+
+### Why `ExecuteScalar()` is used for creation
+
+The create procedure returns the newly generated prescription ID.
+`ExecuteScalar()` retrieves the first value from the first row, so it is
+suitable for returning this single ID. `ExecuteNonQuery()` is not used
+here because the API needs the generated value.
+
+### Why `ExecuteNonQuery()` is used for adding an item
+
+Adding a medicine item is an insert operation and the API does not need
+to read a result set. `ExecuteNonQuery()` executes the procedure without
+returning rows.
+
+### Why `SqlDataReader` is used for retrieval
+
+The retrieval procedures return rows. `SqlDataReader` reads each row and
+maps its columns into `Prescriptionclss`. A list is returned because a
+prescription can contain multiple medicine items.
+
+### Why ADO.NET and stored procedures are retained
+
+The project already uses `System.Data.SqlClient`, ADO.NET, and stored
+procedures. Continuing with them keeps the implementation consistent and
+avoids introducing Entity Framework or a different data-access pattern.
+
+## 5. PrescriptionController Implementation
+
+  ----------------------------------------------------------------------------------------------------
+  HTTP method       Route                                          Allowed role      Purpose
+  ----------------- ---------------------------------------------- ----------------- -----------------
+  POST              `/Prescription/CreatePrescription`             Doctor            Creates a
+                                                                                     prescription
+
+  POST              `/Prescription/AddPrescriptionItem`            Doctor            Adds a medicine
+                                                                                     item
+
+  GET               `/Prescription/GetPatientPrescriptions/{id}`   Patient           Retrieves patient
+                                                                                     prescriptions
+
+  GET               `/Prescription/GetPrescriptionById/{id}`       Patient and       Retrieves a
+                                                                   Doctor            prescription by
+                                                                                     ID
+  ----------------------------------------------------------------------------------------------------
+
+Each controller action handles an HTTP request and delegates database
+work to the matching `DBclss` method. This keeps request handling
+separate from SQL execution while retaining the project's simple
+controller-and-DB-class structure.
+
+Doctor authorization is applied to prescription creation and
+medicine-item insertion because these are doctor operations. Patient
+authorization is applied to the patient prescription-list endpoint. Both
+roles can access the prescription-by-ID endpoint under the current
+project authorization design.
+
+The controller follows the explicit route naming convention established
+by `AuthController`, rather than using `[Route("api/[controller]")]`.
+
+## 6. Testing and Verification
+
+All Phase 9 endpoint and authorization tests passed in Swagger.
+
+  Test                                            Result
+  ----------------------------------------------- ----------------------
+  Create prescription using Doctor token          Passed
+  Add prescription item using Doctor token        Passed
+  Get patient prescriptions using Patient token   Passed
+  Get prescription by ID using Patient token      Passed
+  Get prescription by ID using Doctor token       Passed
+  Patient token → Create prescription             Rejected as expected
+  Patient token → Add prescription item           Rejected as expected
+  Doctor token → Get patient prescriptions        Rejected as expected
+  Request without a token                         Rejected as expected
+
+## 7. Phase 9 Outcome
+
+Prescription management functionality is implemented and verified.
+Doctors can create prescriptions and add medicine items. Patients can
+retrieve their prescriptions, and both authenticated roles can retrieve
+a prescription by ID.
+
+No database schema changes or stored procedure modifications were
+required.
+
+-----------------------------------------------------------------------------------------------------------------------------------
 
 
 
