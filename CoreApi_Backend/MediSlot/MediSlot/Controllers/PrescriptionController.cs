@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MediSlot.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("Prescription")]
     [ApiController]
     [Authorize]
     public class PrescriptionController : ControllerBase

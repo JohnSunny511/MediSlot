@@ -107,7 +107,7 @@ namespace MediSlot.Models
 
                 trans.Commit();
 
-                return "Patient registered successfully. Registration ID: " + regid;
+                return "Doctor registered successfully. Registration ID: " + regid;
             }
             catch (Exception ex)
             {

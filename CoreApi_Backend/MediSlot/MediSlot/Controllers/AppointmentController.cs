@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MediSlot.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("Appointment")]
     [ApiController]
     public class AppointmentController : ControllerBase
     {

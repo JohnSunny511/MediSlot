@@ -1968,4 +1968,182 @@ required.
 
 
 
+## Phase 10: API Integration and Final Testing
+
+### 1. Objective
+
+The objective of Phase 10 was to verify that the complete MediSlot ASP.NET Core Web API works correctly as one integrated backend application.
+
+The API endpoints developed in the earlier phases were tested to confirm that:
+- The controllers and routes are accessible.
+- The stored procedures are called through the corresponding ADO.NET methods.
+- Patient and doctor workflows work across the different modules.
+- JWT authentication is working.
+- Role-based authorization restricts access to the intended endpoints.
+- The backend can support the complete appointment-to-prescription workflow.
+
+**Result:** All API endpoints were tested successfully and are working.
+
+### 2. Integration of Backend Modules
+
+| Module | Main functionality |
+|---|---|
+| Authentication | Patient registration, doctor registration, login and JWT token generation |
+| Patient Management | Get patient profile and retrieve all patients |
+| Doctor Management | Get all doctors, get doctor by ID and search doctors by specialization |
+| Appointment Management | Book appointments, view appointments and update appointment status |
+| Consultation Management | Add consultations and retrieve patient/doctor consultations |
+| Prescription Management | Create prescriptions, add medicine items and retrieve prescriptions |
+
+### 3. API Endpoint Verification
+
+#### Authentication
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/Auth/PatientRegister` | Register a patient |
+| POST | `/Auth/DoctorRegister` | Register a doctor |
+| POST | `/Auth/Login` | Authenticate a user and generate a JWT |
+
+#### Patient Management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/Patient/GetProfile/{id}` | Retrieve a patient profile |
+| GET | `/Patient/GetAllPatients` | Retrieve all patients |
+
+#### Doctor Management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/Doctor/GetProfile/{id}` | Retrieve a doctor profile |
+| GET | `/Doctor/GetAllDoctors` | Retrieve all doctors |
+| GET | `/Doctor/GetDoctorById/{id}` | Retrieve a doctor by ID |
+| GET | `/Doctor/SearchDoctors/{specialization}` | Search doctors by specialization |
+
+#### Appointment Management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/Appointment/BookAppointment` | Book an appointment |
+| GET | `/Appointment/GetPatientAppointments/{id}` | Retrieve a patient's appointments |
+| GET | `/Appointment/GetDoctorAppointments/{id}` | Retrieve a doctor's appointments |
+| GET | `/Appointment/GetAppointmentById/{id}` | Retrieve an appointment by ID |
+| PUT | `/Appointment/UpdateAppointmentStatus` | Update an appointment status |
+
+#### Consultation Management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/Consultation/AddConsultation` | Add a consultation |
+| GET | `/Consultation/GetPatientConsultations/{id}` | Retrieve a patient's consultations |
+| GET | `/Consultation/GetDoctorConsultations/{id}` | Retrieve a doctor's consultations |
+
+#### Prescription Management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/Prescription/CreatePrescription` | Create a prescription |
+| POST | `/Prescription/AddPrescriptionItem` | Add a medicine item to a prescription |
+| GET | `/Prescription/GetPatientPrescriptions/{id}` | Retrieve a patient's prescriptions |
+| GET | `/Prescription/GetPrescriptionById/{id}` | Retrieve a prescription and its items |
+
+### 4. End-to-End Workflow
+
+The complete application workflow connects the modules in the following order:
+
+1. A patient or doctor registers through the authentication endpoints.
+2. The backend obtains the next registration ID using `sp_GetMaxRegId` and uses it for the corresponding Login and Patient/Doctor records.
+3. The user logs in and receives a JWT token.
+4. An authenticated patient browses the doctor directory and searches for doctors by specialization.
+5. The patient books an appointment with a selected doctor.
+6. The doctor views the appointment and updates its status.
+7. The doctor adds a consultation for the appointment.
+8. The doctor creates a prescription associated with the consultation.
+9. The doctor adds one or more medicine items to the prescription.
+10. The patient retrieves their appointments, consultations and prescriptions.
+
+All API endpoints were reported as working during final testing.
+
+### 5. JWT Authentication and Role-Based Authorization
+
+JWT authentication was implemented in Phase 4 and verified again during integration testing.
+
+- A successful login returns a JWT token.
+- The token contains the user's registration ID and role.
+- Protected endpoints require a valid bearer token.
+- Patient-only and doctor-only endpoints use role-based authorization.
+- Endpoints intended for both authenticated roles use `[Authorize]`.
+
+The API was tested with patient and doctor tokens to verify access to the relevant endpoints.
+
+### 6. Why Integration Testing Was Important
+
+Testing each endpoint separately helps verify individual operations. However, integration testing checks whether the modules work together using the IDs and data produced by earlier operations.
+
+For example, the appointment ID generated during booking is needed when adding a consultation. The consultation ID is then needed when creating a prescription, and the prescription ID is needed when adding prescription items.
+
+Testing this sequence helps identify problems involving:
+- Incorrect route or HTTP method configuration.
+- Incorrect stored procedure names or parameters.
+- Database result mapping.
+- Passing IDs between related operations.
+- JWT authentication and role restrictions.
+
+### 7. Final Backend Structure
+
+The backend uses the following implementation approach:
+
+- **ASP.NET Core Web API (.NET 8):** Provides the REST API endpoints.
+- **C#:** Implements the application and database interaction logic.
+- **ADO.NET (`System.Data.SqlClient`):** Connects to SQL Server and executes stored procedures.
+- **SQL Server:** Stores MediSlot application data.
+- **Stored procedures:** Handle database operations.
+- **JWT:** Provides token-based authentication.
+- **Role-based authorization:** Restricts endpoints according to user roles.
+- **Swagger:** Supports API exploration and testing.
+
+The existing `DBclss` approach, DTOs, models, controllers and stored procedures were retained. Entity Framework was not introduced.
+
+### 8. Known Limitations and Production Considerations
+
+The following points remain considerations before using the project in a real production environment:
+
+1. **Password storage:** The current learning-project implementation compares and stores passwords as plain text. A production system must use an appropriate password-hashing approach.
+2. **Record ownership:** Role authorization restricts access by role, but endpoints that accept record IDs should also verify that the requested record belongs to the authenticated user where applicable. This helps prevent unauthorized access to another patient's or doctor's records.
+3. **Registration ID generation:** The current approach uses `sp_GetMaxRegId` and a transaction in the backend. It should be reviewed under realistic concurrent registration loads before production use.
+4. **JWT secret:** The development JWT secret should be replaced with a securely managed secret before deployment.
+
+These are recorded as limitations and future improvements; they are not claimed as completed changes in this phase.
+
+### 9. Phase 10 Outcome
+
+Phase 10 is complete.
+
+- All API endpoints are working.
+- The backend modules are integrated.
+- The complete workflow can be tested through the API.
+- JWT authentication and role-based authorization are implemented.
+- The backend is ready for frontend integration.
+
+### 10. Overall Backend Project Status
+
+With the completion of Phase 10, the **MediSlot Core API backend is complete**.
+
+| Phase | Description | Status |
+|---|---|---|
+| Phase 1 | Database Design and Implementation | Completed |
+| Phase 2 | Stored Procedure Development | Completed |
+| Phase 3 | ASP.NET Core Web API Setup and Implementation | Completed |
+| Phase 4 | JWT Authentication and Authorization | Completed |
+| Phase 5 | Doctor Management | Completed |
+| Phase 6 | Patient Management | Completed |
+| Phase 7 | Appointment Management | Completed |
+| Phase 8 | Consultation Management | Completed |
+| Phase 9 | Prescription Management | Completed |
+| Phase 10 | API Integration and Final Testing | Completed |
+
+
+
+
 
