@@ -2145,5 +2145,93 @@ With the completion of Phase 10, the **MediSlot Core API backend is complete**.
 
 
 
+---------------------------------------------------------------------------------------------------------------------------------
+
+
+
+# Phase 11 – Angular Project Setup
+
+## 1. Objective
+
+To create the MediSlotFrontend application using Angular 19 and configure its basic standalone application architecture.
+
+## 2. Technologies Used
+
+- Angular 19.2.x
+- TypeScript 5.7.x
+- HTML5
+- CSS3
+- Angular Router
+- Angular HttpClient
+- Jasmine and Karma
+
+## 3. Project Creation
+
+Created the Angular project named `MediSlotFrontend` inside the specified project directory.
+
+Configured the project with:
+- Standalone component architecture.
+- CSS styling.
+- Angular routing.
+- Client-side rendering.
+- Default unit testing configuration.
+
+## 4. Application Configuration
+
+### app.config.ts
+
+Configured the application providers using:
+
+- `provideZoneChangeDetection()` for change detection.
+- `provideRouter()` for application navigation.
+- `provideHttpClient()` for communicating with the ASP.NET Core Web API.
+
+These providers are configured centrally so they can be used throughout the application.
+
+### app.routes.ts
+
+Created the central routing configuration file.
+
+The route array is initially empty because the feature components will be implemented in subsequent phases.
+
+### app.component.ts
+
+Created the root standalone component and imported `RouterOutlet`.
+
+The root component acts as the main container for displaying the different pages of the application.
+
+### app.component.html
+
+Added the router outlet to display the component associated with the current route.
+
+### CSS Configuration
+
+Added basic global styling and root component styling to maintain consistent page dimensions and typography.
+
+## 5. Design Decisions
+
+1. **Standalone architecture:** Used standalone components instead of NgModules to follow Angular 19 conventions and avoid unnecessary module configuration.
+
+2. **Centralized routing:** Used a separate `app.routes.ts` file to keep navigation definitions organized.
+
+3. **Centralized HTTP configuration:** Configured HttpClient in `app.config.ts` so all API services can use it.
+
+4. **Pure CSS:** Used normal CSS instead of introducing external UI libraries, keeping the frontend lightweight and simple.
+
+5. **Separate feature components:** Each application page will have its own component folder containing TypeScript, HTML, CSS and specification files. This keeps individual features organized and easier to maintain.
+
+## 6. Result
+
+Successfully established the initial Angular application structure for MediSlotFrontend.
+
+The application is ready for API service development, authentication implementation and feature component creation.
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
 
 
