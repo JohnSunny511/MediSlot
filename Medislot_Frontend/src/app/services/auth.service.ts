@@ -65,4 +65,40 @@ export class AuthService {
     );
   }
 
+
+    
+  // Store login information in browser local storage
+  storeLoginData(response: TokenResponseDTO): void {
+    localStorage.setItem('token', response.token);
+    localStorage.setItem('reg_id', response.reg_id.toString());
+    localStorage.setItem('role', response.role);
+  }
+
+  // Get stored JWT token
+  getToken(): string | null {
+    return localStorage.getItem('token');
+  }
+
+  // Get logged-in user ID
+  getRegId(): number {
+    return Number(localStorage.getItem('reg_id'));
+  }
+
+  // Get logged-in user role
+  getRole(): string | null {
+    return localStorage.getItem('role');
+  }
+
+  // Check whether the user is logged in
+  isLoggedIn(): boolean {
+    return this.getToken() !== null;
+  }
+
+  // Remove login information during logout
+  logout(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('reg_id');
+    localStorage.removeItem('role');
+  }
+
 }

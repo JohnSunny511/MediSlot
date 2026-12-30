@@ -2233,134 +2233,111 @@ The application is ready for API service development, authentication implementat
 
 
 
-# Phase 12 – API Services and TypeScript Models
+# Phase 13 – JWT Authentication and Route Protection
 
 ## 1. Objective
 
-To create separate Angular services for communicating with the six ASP.NET Core Web API controllers in the MediSlot backend.
+To implement JWT-based authentication in the Angular frontend and establish route protection based on user authentication and role.
 
-## 2. Backend Connection
+## 2. Files Created
 
-Backend URL: `http://localhost:5106/`
+- `src/app/interceptors/auth.interceptor.ts`
+- `src/app/guards/auth.guard.ts`
 
-The frontend uses the backend's explicit controller routes without an additional `/api/` prefix.
+## 3. Files Modified
 
-## 3. Services Created
+- `src/app/services/auth.service.ts`
+- `src/app/app.config.ts`
 
-| Service | Responsibility |
-|---|---|
-| AuthService | Patient registration, doctor registration and login |
-| PatientService | Patient profile and patient listing |
-| DoctorService | Doctor profile, listing, details and specialization search |
-| AppointmentService | Booking, retrieving and updating appointments |
-| ConsultationService | Adding and retrieving consultations |
-| PrescriptionService | Creating prescriptions and managing medicine items |
+## 4. Authentication Service Changes
 
-## 4. TypeScript Interfaces
+Added the following methods to AuthService:
 
-Created interfaces matching the backend DTOs and models.
+- `storeLoginData()`
+- `getToken()`
+- `getRegId()`
+- `getRole()`
+- `isLoggedIn()`
+- `logout()`
 
-### Authentication
-- LoginDTO
-- LoginModel
-- TokenResponseDTO
-- PatientRegisterDTO
-- DoctorRegisterDTO
+These methods manage authentication information using browser localStorage.
 
-### Patient
-- PatientModel
+After successful login, the JWT token, registration ID and user role are stored.
 
-### Doctor
-- DoctorModel
+This information can be accessed by other components and services throughout the application.
 
-### Appointment
-- BookAppointmentDTO
-- UpdateAppointmentStatusDTO
-- AppointmentModel
+## 5. JWT Interceptor
 
-### Consultation
-- AddConsultationDTO
-- ConsultationModel
+Created a functional HTTP interceptor using Angular's `HttpInterceptorFn`.
 
-### Prescription
-- PrescriptionCreateDTO
-- PrescriptionItemDTO
-- PrescriptionModel
+The interceptor:
 
-## 5. Implementation Details
+1. Retrieves the JWT token from AuthService.
+2. Checks whether the request is an authentication request.
+3. Skips adding the token to public authentication endpoints.
+4. Adds the Authorization header to other requests when a token exists.
+5. Forwards the request to the backend.
 
-### Injectable Services
+The Authorization header uses the following format:
 
-Each service uses:
+`Authorization: Bearer [JWT_TOKEN]`
 
-`@Injectable({ providedIn: 'root' })`
+### Reason for using an interceptor
 
-This makes the service available throughout the application without manually registering it in individual components.
+Without an interceptor, every protected API service method would need to manually attach the JWT token.
 
-### HttpClient
+The interceptor centralizes this operation and avoids repeated code.
 
-HttpClient is injected through the constructor.
+## 6. Application Configuration
 
-It is used to communicate with the ASP.NET Core backend through HTTP requests.
+Modified `app.config.ts` to register the interceptor using:
 
-### Observable
+`provideHttpClient(withInterceptors([authInterceptor]))`
 
-All API methods return RxJS Observables.
+This makes the interceptor available for HTTP requests throughout the application.
 
-Components will subscribe to these Observables to receive responses or handle errors.
+## 7. Authentication Guard
 
-### HTTP Methods
+Created a functional route guard using `CanActivateFn`.
 
-- GET: Retrieve records and profiles.
-- POST: Register users, login, book appointments, add consultations and create prescriptions.
-- PUT: Update appointment status.
+The guard checks:
 
-### JSON Request Bodies
+- Whether a JWT token exists.
+- Whether the stored user role matches the required role specified in the route configuration.
 
-All supplied endpoints accept JSON request bodies. Therefore, normal TypeScript objects are passed directly to HttpClient.
+Unauthenticated users are redirected to the login page.
 
-FormData is not required because the current API does not include file-upload endpoints.
+Users with an incorrect role are redirected to their respective dashboards.
 
-### Typed Responses
+### Reason for using a guard
 
-GET methods use the corresponding TypeScript model or model array.
+The guard prevents users from navigating to frontend pages that are restricted to another user role.
 
-Write operations use `Observable<any>` because the exact backend success-response structures have not been specified.
+Backend JWT authentication and authorization remain responsible for securing API access.
 
-## 6. Design Decisions
+## 8. Design Decisions
 
-1. **Separate services:** Each backend controller has a corresponding frontend service. This separates API communication by functionality.
+1. **localStorage:** Used to retain authentication information across page navigation and browser refreshes.
 
-2. **Centralized API URL:** Every service uses the same backend base URL, making the connection configuration consistent.
+2. **Functional interceptor:** Used Angular's functional interceptor approach instead of creating a class-based interceptor.
 
-3. **Interfaces:** Interfaces describe the structure of backend requests and responses, helping maintain consistency between Angular and ASP.NET Core.
+3. **Centralized token management:** Token storage and retrieval are handled through AuthService.
 
-4. **Observable:** HttpClient already uses RxJS Observables, allowing components to handle asynchronous API responses through subscriptions.
+4. **Centralized HTTP authorization:** The interceptor attaches JWT tokens automatically instead of repeating header configuration in every API service.
 
-5. **No FormData:** JSON objects are used because the supplied backend endpoints accept JSON.
+5. **Functional route guard:** Used `CanActivateFn` to implement simple authentication and role checks.
 
-6. **Prescription response:** `GetPrescriptionById` returns an array because a prescription can contain multiple medicine items.
+6. **Backend authorization:** Frontend route protection is supplementary. The ASP.NET Core backend remains responsible for validating JWT tokens and enforcing API permissions.
 
-7. **JWT handling deferred:** Authorization headers will be handled centrally through an HTTP interceptor in Phase 13 instead of repeating token-handling code in every service.
+## 9. Result
 
-## 7. Result
+Implemented the basic JWT authentication infrastructure for MediSlotFrontend.
 
-Created six centralized API services:
+The application now has the necessary authentication service methods, HTTP interceptor and route guard for protecting patient and doctor pages.
 
-- auth.service.ts
-- patient.service.ts
-- doctor.service.ts
-- appointment.service.ts
-- consultation.service.ts
-- prescription.service.ts
-
-All supplied API endpoints have corresponding service methods.
+Actual login integration and application of the guard to feature routes will be completed in the subsequent phases.
 
 
 
-----------------------------------------------------------------------------------------------------------------------------------
-
-
-
-
+------------------------------------------------------------------------------------------------------------------------------------
 
