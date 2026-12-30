@@ -2233,5 +2233,134 @@ The application is ready for API service development, authentication implementat
 
 
 
+# Phase 12 – API Services and TypeScript Models
+
+## 1. Objective
+
+To create separate Angular services for communicating with the six ASP.NET Core Web API controllers in the MediSlot backend.
+
+## 2. Backend Connection
+
+Backend URL: `http://localhost:5106/`
+
+The frontend uses the backend's explicit controller routes without an additional `/api/` prefix.
+
+## 3. Services Created
+
+| Service | Responsibility |
+|---|---|
+| AuthService | Patient registration, doctor registration and login |
+| PatientService | Patient profile and patient listing |
+| DoctorService | Doctor profile, listing, details and specialization search |
+| AppointmentService | Booking, retrieving and updating appointments |
+| ConsultationService | Adding and retrieving consultations |
+| PrescriptionService | Creating prescriptions and managing medicine items |
+
+## 4. TypeScript Interfaces
+
+Created interfaces matching the backend DTOs and models.
+
+### Authentication
+- LoginDTO
+- LoginModel
+- TokenResponseDTO
+- PatientRegisterDTO
+- DoctorRegisterDTO
+
+### Patient
+- PatientModel
+
+### Doctor
+- DoctorModel
+
+### Appointment
+- BookAppointmentDTO
+- UpdateAppointmentStatusDTO
+- AppointmentModel
+
+### Consultation
+- AddConsultationDTO
+- ConsultationModel
+
+### Prescription
+- PrescriptionCreateDTO
+- PrescriptionItemDTO
+- PrescriptionModel
+
+## 5. Implementation Details
+
+### Injectable Services
+
+Each service uses:
+
+`@Injectable({ providedIn: 'root' })`
+
+This makes the service available throughout the application without manually registering it in individual components.
+
+### HttpClient
+
+HttpClient is injected through the constructor.
+
+It is used to communicate with the ASP.NET Core backend through HTTP requests.
+
+### Observable
+
+All API methods return RxJS Observables.
+
+Components will subscribe to these Observables to receive responses or handle errors.
+
+### HTTP Methods
+
+- GET: Retrieve records and profiles.
+- POST: Register users, login, book appointments, add consultations and create prescriptions.
+- PUT: Update appointment status.
+
+### JSON Request Bodies
+
+All supplied endpoints accept JSON request bodies. Therefore, normal TypeScript objects are passed directly to HttpClient.
+
+FormData is not required because the current API does not include file-upload endpoints.
+
+### Typed Responses
+
+GET methods use the corresponding TypeScript model or model array.
+
+Write operations use `Observable<any>` because the exact backend success-response structures have not been specified.
+
+## 6. Design Decisions
+
+1. **Separate services:** Each backend controller has a corresponding frontend service. This separates API communication by functionality.
+
+2. **Centralized API URL:** Every service uses the same backend base URL, making the connection configuration consistent.
+
+3. **Interfaces:** Interfaces describe the structure of backend requests and responses, helping maintain consistency between Angular and ASP.NET Core.
+
+4. **Observable:** HttpClient already uses RxJS Observables, allowing components to handle asynchronous API responses through subscriptions.
+
+5. **No FormData:** JSON objects are used because the supplied backend endpoints accept JSON.
+
+6. **Prescription response:** `GetPrescriptionById` returns an array because a prescription can contain multiple medicine items.
+
+7. **JWT handling deferred:** Authorization headers will be handled centrally through an HTTP interceptor in Phase 13 instead of repeating token-handling code in every service.
+
+## 7. Result
+
+Created six centralized API services:
+
+- auth.service.ts
+- patient.service.ts
+- doctor.service.ts
+- appointment.service.ts
+- consultation.service.ts
+- prescription.service.ts
+
+All supplied API endpoints have corresponding service methods.
+
+
+
+----------------------------------------------------------------------------------------------------------------------------------
+
+
+
 
 
