@@ -1,0 +1,97 @@
+
+<div class="auth-container">
+
+  <div class="auth-card">
+
+    <h2>Patient Registration</h2>
+    <p class="subtitle">Create your MediSlot account</p>
+
+    <form (ngSubmit)="registerPatient()">
+
+      <label>Patient Name</label>
+      <input
+        type="text"
+        [(ngModel)]="patientData.patient_name"
+        name="patient_name"
+        placeholder="Enter full name"
+        required
+      />
+
+      <label>Date of Birth</label>
+      <input
+        type="date"
+        [(ngModel)]="patientData.dob"
+        name="dob"
+        required
+      />
+
+      <label>Gender</label>
+      <select
+        [(ngModel)]="patientData.gender"
+        name="gender"
+        required
+      >
+        <option value="">Select Gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label>Phone</label>
+      <input
+        type="tel"
+        [(ngModel)]="patientData.phone"
+        name="phone"
+        placeholder="Enter phone number"
+        required
+      />
+
+      <label>Email</label>
+      <input
+        type="email"
+        [(ngModel)]="patientData.email"
+        name="email"
+        placeholder="Enter email"
+        required
+      />
+
+      <label>Address</label>
+      <textarea
+        [(ngModel)]="patientData.address"
+        name="address"
+        placeholder="Enter address"
+        required
+      ></textarea>
+
+      <label>Username</label>
+      <input
+        type="text"
+        [(ngModel)]="patientData.username"
+        name="username"
+        placeholder="Choose username"
+        required
+      />
+
+      <label>Password</label>
+      <input
+        type="password"
+        [(ngModel)]="patientData.password"
+        name="password"
+        placeholder="Choose password"
+        required
+      />
+
+      <button type="submit">Register</button>
+
+      <p class="status">{{ regResponse }}</p>
+
+    </form>
+
+    <p class="login-link">
+      Already registered?
+      <a routerLink="/login">Login here</a>
+    </p>
+
+  </div>
+
+</div>

@@ -2341,3 +2341,133 @@ Actual login integration and application of the guard to feature routes will be 
 
 ------------------------------------------------------------------------------------------------------------------------------------
 
+
+
+# Phase 14 – Login and Registration Pages
+
+## 1. Objective
+
+To implement the authentication pages of MediSlotFrontend and connect them to the existing ASP.NET Core authentication APIs.
+
+## 2. Components Created
+
+| Component | Responsibility |
+|---|---|
+| LoginComponent | User login and role-based navigation |
+| PatientRegisterComponent | Patient registration |
+| DoctorRegisterComponent | Doctor registration |
+
+Each component contains:
+- TypeScript file
+- HTML template
+- CSS stylesheet
+- Jasmine specification file
+
+## 3. Routes Configured
+
+| Route | Component |
+|---|---|
+| `/login` | LoginComponent |
+| `/register/patient` | PatientRegisterComponent |
+| `/register/doctor` | DoctorRegisterComponent |
+
+The root route redirects to `/login`.
+
+## 4. Login Implementation
+
+The login component collects username and password through a template-driven form.
+
+It calls the `login()` method from AuthService.
+
+After successful authentication:
+
+1. The backend returns the JWT token, registration ID and role.
+2. AuthService stores the authentication information in localStorage.
+3. The component checks the returned role.
+4. Patient users are directed to the patient dashboard.
+5. Doctor users are directed to the doctor dashboard.
+
+Dashboard routes will be implemented in Phase 15.
+
+## 5. Patient Registration
+
+The patient registration component collects:
+
+- Username
+- Password
+- Patient name
+- Date of birth
+- Gender
+- Phone
+- Email
+- Address
+
+It calls the `patientRegister()` method from AuthService.
+
+The registration data is submitted as a JSON object to:
+
+`POST /Auth/PatientRegister`
+
+After successful registration, a success message is displayed and the form is cleared.
+
+## 6. Doctor Registration
+
+The doctor registration component collects:
+
+- Username
+- Password
+- Doctor name
+- Specialization
+- Qualification
+- Experience years
+- Consultation fee
+- Phone
+- Email
+
+It calls the `doctorRegister()` method from AuthService.
+
+The registration data is submitted as a JSON object to:
+
+`POST /Auth/DoctorRegister`
+
+After successful registration, a success message is displayed and the form is cleared.
+
+## 7. Technologies and Angular Features Used
+
+- Standalone components
+- FormsModule
+- Template-driven forms
+- Two-way data binding using ngModel
+- Angular Router
+- RouterLink
+- AuthService
+- HttpClient
+- RxJS Observable subscriptions
+
+## 8. Design Decisions
+
+1. **Separate registration components:** Patient and doctor registration have different DTO properties, so separate components make the implementation easier to understand and maintain.
+
+2. **Template-driven forms:** Used FormsModule and ngModel because the forms are straightforward and do not require additional reactive form configuration.
+
+3. **Centralized API communication:** All authentication requests use AuthService instead of writing HTTP calls directly inside components.
+
+4. **Role-based navigation:** The login component checks the role returned by the backend and selects the appropriate dashboard destination.
+
+5. **LocalStorage:** Authentication information is stored through AuthService, keeping storage operations outside the component.
+
+6. **Separate HTML and CSS:** Each component maintains its own layout and styling without external UI libraries.
+
+7. **Simple status messages:** Registration and login results are displayed directly in the component templates.
+
+## 9. Result
+
+Created three authentication pages and connected them to the existing ASP.NET Core authentication endpoints.
+
+The frontend now supports patient registration, doctor registration and login with JWT storage.
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+

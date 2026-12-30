@@ -1,0 +1,42 @@
+
+<div class="auth-container">
+
+  <div class="auth-card">
+
+    <h2>MediSlot</h2>
+    <p class="subtitle">Login to your account</p>
+
+    <form (ngSubmit)="login()">
+
+      <label>Username</label>
+      <input
+        type="text"
+        [(ngModel)]="loginData.username"
+        name="username"
+        placeholder="Enter username"
+        required
+      />
+
+      <label>Password</label>
+      <input
+        type="password"
+        [(ngModel)]="loginData.password"
+        name="password"
+        placeholder="Enter password"
+        required
+      />
+
+      <button type="submit">Login</button>
+
+      <p class="status">{{ loginResponse }}</p>
+
+    </form>
+
+    <div class="register-links">
+      <p>New patient? <a routerLink="/register/patient">Register here</a></p>
+      <p>Doctor? <a routerLink="/register/doctor">Register here</a></p>
+    </div>
+
+  </div>
+
+</div>

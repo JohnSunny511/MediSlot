@@ -1,0 +1,103 @@
+
+<div class="auth-container">
+
+  <div class="auth-card">
+
+    <h2>Doctor Registration</h2>
+    <p class="subtitle">Create your MediSlot doctor account</p>
+
+    <form (ngSubmit)="registerDoctor()">
+
+      <label>Doctor Name</label>
+      <input
+        type="text"
+        [(ngModel)]="doctorData.doctor_name"
+        name="doctor_name"
+        placeholder="Enter full name"
+        required
+      />
+
+      <label>Specialization</label>
+      <input
+        type="text"
+        [(ngModel)]="doctorData.specialization"
+        name="specialization"
+        placeholder="Enter specialization"
+        required
+      />
+
+      <label>Qualification</label>
+      <input
+        type="text"
+        [(ngModel)]="doctorData.qualification"
+        name="qualification"
+        placeholder="Enter qualification"
+        required
+      />
+
+      <label>Experience (Years)</label>
+      <input
+        type="number"
+        [(ngModel)]="doctorData.experience_years"
+        name="experience_years"
+        required
+      />
+
+      <label>Consultation Fee</label>
+      <input
+        type="number"
+        [(ngModel)]="doctorData.consultation_fee"
+        name="consultation_fee"
+        required
+      />
+
+      <label>Phone</label>
+      <input
+        type="tel"
+        [(ngModel)]="doctorData.phone"
+        name="phone"
+        placeholder="Enter phone number"
+        required
+      />
+
+      <label>Email</label>
+      <input
+        type="email"
+        [(ngModel)]="doctorData.email"
+        name="email"
+        placeholder="Enter email"
+        required
+      />
+
+      <label>Username</label>
+      <input
+        type="text"
+        [(ngModel)]="doctorData.username"
+        name="username"
+        placeholder="Choose username"
+        required
+      />
+
+      <label>Password</label>
+      <input
+        type="password"
+        [(ngModel)]="doctorData.password"
+        name="password"
+        placeholder="Choose password"
+        required
+      />
+
+      <button type="submit">Register</button>
+
+      <p class="status">{{ regResponse }}</p>
+
+    </form>
+
+    <p class="login-link">
+      Already registered?
+      <a routerLink="/login">Login here</a>
+    </p>
+
+  </div>
+
+</div>
