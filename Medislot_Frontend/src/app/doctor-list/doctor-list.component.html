@@ -1,0 +1,97 @@
+<div class="doctor-container">
+
+  <header class="page-header">
+    <h2>MediSlot - Find Doctors</h2>
+
+    <a
+      *ngIf="true"
+      routerLink="/patient/dashboard"
+      class="back-link"
+    >
+      Back to Dashboard
+    </a>
+  </header>
+
+  <main class="doctor-content">
+
+    <h2>Available Doctors</h2>
+
+    <div class="search-section">
+
+      <input
+        type="text"
+        [(ngModel)]="specialization"
+        name="specialization"
+        placeholder="Search by specialization"
+      />
+
+      <button (click)="searchDoctors()">Search</button>
+
+      <button class="reset-button" (click)="specialization=''; getAllDoctors()">
+        Show All
+      </button>
+
+    </div>
+
+    <div class="doctor-table">
+
+      <table *ngIf="doctors.length > 0">
+
+        <thead>
+          <tr>
+            <th>Doctor Name</th>
+            <th>Specialization</th>
+            <th>Qualification</th>
+            <th>Experience</th>
+            <th>Consultation Fee</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let doctor of doctors">
+
+            <td>{{ doctor.doctor_name }}</td>
+            <td>{{ doctor.specialization }}</td>
+            <td>{{ doctor.qualification }}</td>
+            <td>{{ doctor.experience_years }} years</td>
+            <td>{{ doctor.consultation_fee | currency:'INR' }}</td>
+
+            <td>
+              <button (click)="viewDoctor(doctor)">
+                View Details
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+
+      </table>
+
+      <p *ngIf="doctors.length === 0">
+        No doctors found.
+      </p>
+
+    </div>
+
+    <div class="doctor-details" *ngIf="selectedDoctor">
+
+      <h3>Doctor Details</h3>
+
+      <p><b>Name:</b> {{ selectedDoctor.doctor_name }}</p>
+      <p><b>Specialization:</b> {{ selectedDoctor.specialization }}</p>
+      <p><b>Qualification:</b> {{ selectedDoctor.qualification }}</p>
+      <p><b>Experience:</b> {{ selectedDoctor.experience_years }} years</p>
+      <p><b>Consultation Fee:</b> {{ selectedDoctor.consultation_fee | currency:'INR' }}</p>
+      <p><b>Phone:</b> {{ selectedDoctor.phone }}</p>
+      <p><b>Email:</b> {{ selectedDoctor.email }}</p>
+
+      <button (click)="selectedDoctor = null">
+        Close Details
+      </button>
+
+    </div>
+
+  </main>
+
+</div>

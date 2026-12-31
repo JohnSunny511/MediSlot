@@ -2471,3 +2471,160 @@ The frontend now supports patient registration, doctor registration and login wi
 
 ------------------------------------------------------------------------------------------------------------------------------------
 
+
+
+# Phase 15 – Dashboards, Doctor List and Profile
+
+## 1. Objective
+
+To implement the patient and doctor dashboards, doctor listing and search functionality, and profile pages for both user roles.
+
+## 2. Components Created
+
+| Component | Responsibility |
+|---|---|
+| PatientDashboardComponent | Displays patient information and appointments |
+| DoctorDashboardComponent | Displays doctor information and patient appointments |
+| DoctorListComponent | Displays and searches registered doctors |
+| ProfileComponent | Displays patient or doctor profile information |
+
+Each component contains separate TypeScript, HTML, CSS and specification files.
+
+## 3. Patient Dashboard
+
+The patient dashboard retrieves information using:
+
+- `PatientService.getProfile()`
+- `AppointmentService.getPatientAppointments()`
+
+It displays:
+- Patient name and basic information.
+- Patient appointments.
+- Doctor listing navigation.
+- Profile navigation.
+- Logout functionality.
+
+The registration ID stored during login is used to retrieve the patient profile and appointments.
+
+## 4. Doctor Dashboard
+
+The doctor dashboard retrieves information using:
+
+- `DoctorService.getProfile()`
+- `AppointmentService.getDoctorAppointments()`
+
+It displays:
+- Doctor name.
+- Specialization.
+- Qualification.
+- Experience.
+- Consultation fee.
+- Patient appointments.
+- Profile navigation.
+- Logout functionality.
+
+## 5. Doctor List
+
+The doctor list component uses:
+
+- `DoctorService.getAllDoctors()`
+- `DoctorService.searchDoctors()`
+
+It supports:
+- Displaying all registered doctors.
+- Searching by specialization.
+- Restoring the complete doctor list.
+- Viewing selected doctor details.
+
+Selected doctor information is displayed within the same component instead of creating a separate doctor details component.
+
+## 6. Profile Component
+
+Created one reusable ProfileComponent for both patients and doctors.
+
+The component identifies the user role using route data.
+
+For patients:
+- Calls `PatientService.getProfile()`.
+
+For doctors:
+- Calls `DoctorService.getProfile()`.
+
+The component displays the corresponding profile fields in a table.
+
+The registration ID stored during login is used as the profile ID.
+
+## 7. Routes Configured
+
+| Route | Component | Access |
+|---|---|---|
+| `/patient/dashboard` | PatientDashboardComponent | Patient |
+| `/doctor/dashboard` | DoctorDashboardComponent | Doctor |
+| `/doctors` | DoctorListComponent | Authenticated |
+| `/patient/profile` | ProfileComponent | Patient |
+| `/doctor/profile` | ProfileComponent | Doctor |
+
+All protected routes use the authentication guard created in Phase 13.
+
+## 8. Technologies Used
+
+- Angular standalone components.
+- CommonModule.
+- FormsModule.
+- Angular Router.
+- RouterLink.
+- AuthService.
+- PatientService.
+- DoctorService.
+- AppointmentService.
+- RxJS Observables.
+- HTML tables.
+- Pure CSS.
+
+## 9. Design Decisions
+
+1. **Separate dashboards:** Patient and doctor dashboards display different information and use different backend endpoints, so separate components were created.
+
+2. **Reusable profile component:** Both user roles need profile viewing functionality. A single component uses route data to decide which profile API to call.
+
+3. **Doctor listing:** DoctorService already provides methods for retrieving and searching doctors, so the component directly uses these existing methods.
+
+4. **Inline doctor details:** Selected doctor information is displayed in the existing component to avoid creating an unnecessary additional component.
+
+5. **Registration ID:** AuthService supplies the logged-in user's registration ID, avoiding the need to manually enter profile IDs.
+
+6. **Authentication guard:** Protected routes use the existing guard to restrict access according to the user's role.
+
+7. **Separate CSS files:** Each component maintains its own styling using pure CSS without external UI libraries.
+
+8. **Observable subscriptions:** API requests are handled using the subscribe method, consistent with the implementation of the earlier components.
+
+## 10. Result
+
+Implemented the main patient and doctor dashboard functionality.
+
+The frontend now supports:
+- Viewing patient information.
+- Viewing doctor information.
+- Viewing patient and doctor appointments.
+- Listing registered doctors.
+- Searching doctors by specialization.
+- Viewing individual doctor details.
+- Viewing patient and doctor profiles.
+- Role-based dashboard and profile navigation.
+
+## 11. Next Phase
+
+Phase 16 – Appointment Management.
+
+This phase will implement:
+- Appointment booking.
+- Patient appointment listing.
+- Doctor appointment listing.
+- Viewing individual appointment details.
+- Updating appointment status.
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+

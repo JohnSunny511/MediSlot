@@ -1,0 +1,139 @@
+
+<div class="profile-container">
+
+  <header class="profile-header">
+    <h2>MediSlot - My Profile</h2>
+
+    <nav>
+      <a
+        *ngIf="role === 'Patient'"
+        routerLink="/patient/dashboard"
+      >
+        Dashboard
+      </a>
+
+      <a
+        *ngIf="role === 'Doctor'"
+        routerLink="/doctor/dashboard"
+      >
+        Dashboard
+      </a>
+
+      <button (click)="logout()">Logout</button>
+    </nav>
+  </header>
+
+  <main class="profile-content">
+
+    <!-- Patient Profile -->
+
+    <div class="profile-card" *ngIf="patientData">
+
+      <h2>Patient Profile</h2>
+
+      <table>
+
+        <tr>
+          <th>Field</th>
+          <th>Details</th>
+        </tr>
+
+        <tr>
+          <td>Patient ID</td>
+          <td>{{ patientData.patient_id }}</td>
+        </tr>
+
+        <tr>
+          <td>Name</td>
+          <td>{{ patientData.patient_name }}</td>
+        </tr>
+
+        <tr>
+          <td>Date of Birth</td>
+          <td>{{ patientData.dob | date }}</td>
+        </tr>
+
+        <tr>
+          <td>Gender</td>
+          <td>{{ patientData.gender }}</td>
+        </tr>
+
+        <tr>
+          <td>Phone</td>
+          <td>{{ patientData.phone }}</td>
+        </tr>
+
+        <tr>
+          <td>Email</td>
+          <td>{{ patientData.email }}</td>
+        </tr>
+
+        <tr>
+          <td>Address</td>
+          <td>{{ patientData.address }}</td>
+        </tr>
+
+      </table>
+
+    </div>
+
+    <!-- Doctor Profile -->
+
+    <div class="profile-card" *ngIf="doctorData">
+
+      <h2>Doctor Profile</h2>
+
+      <table>
+
+        <tr>
+          <th>Field</th>
+          <th>Details</th>
+        </tr>
+
+        <tr>
+          <td>Doctor ID</td>
+          <td>{{ doctorData.doctor_id }}</td>
+        </tr>
+
+        <tr>
+          <td>Name</td>
+          <td>{{ doctorData.doctor_name }}</td>
+        </tr>
+
+        <tr>
+          <td>Specialization</td>
+          <td>{{ doctorData.specialization }}</td>
+        </tr>
+
+        <tr>
+          <td>Qualification</td>
+          <td>{{ doctorData.qualification }}</td>
+        </tr>
+
+        <tr>
+          <td>Experience</td>
+          <td>{{ doctorData.experience_years }} years</td>
+        </tr>
+
+        <tr>
+          <td>Consultation Fee</td>
+          <td>{{ doctorData.consultation_fee | currency:'INR' }}</td>
+        </tr>
+
+        <tr>
+          <td>Phone</td>
+          <td>{{ doctorData.phone }}</td>
+        </tr>
+
+        <tr>
+          <td>Email</td>
+          <td>{{ doctorData.email }}</td>
+        </tr>
+
+      </table>
+
+    </div>
+
+  </main>
+
+</div>
