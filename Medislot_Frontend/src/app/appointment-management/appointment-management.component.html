@@ -1,0 +1,212 @@
+<div class="appointment-container">
+
+  <header class="page-header">
+
+    <h2>MediSlot - Appointment Management</h2>
+
+    <nav>
+
+      <a
+        *ngIf="role.toLowerCase() === 'patient'"
+        routerLink="/patient/dashboard"
+      >
+        Dashboard
+      </a>
+
+      <a
+        *ngIf="role.toLowerCase() === 'doctor'"
+        routerLink="/doctor/dashboard"
+      >
+        Dashboard
+      </a>
+
+      <a
+        *ngIf="role.toLowerCase() === 'patient'"
+        routerLink="/doctors"
+      >
+        Find Doctors
+      </a>
+
+    </nav>
+
+  </header>
+
+  <main class="appointment-content">
+
+    <h2 *ngIf="role.toLowerCase() === 'patient'">
+      My Appointments
+    </h2>
+
+    <h2 *ngIf="role.toLowerCase() === 'doctor'">
+      Patient Appointments
+    </h2>
+
+    <button class="refresh-button" (click)="getAppointments()">
+      Refresh Appointments
+    </button>
+
+    <p class="success-message" *ngIf="message">
+      {{ message }}
+    </p>
+
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <div class="appointment-table">
+
+      <table *ngIf="appointments.length > 0">
+
+        <thead>
+          <tr>
+
+            <th>Appointment ID</th>
+
+            <th *ngIf="role.toLowerCase() === 'patient'">
+              Doctor
+            </th>
+
+            <th *ngIf="role.toLowerCase() === 'doctor'">
+              Patient
+            </th>
+
+            <th>Date</th>
+            <th>Time</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Action</th>
+
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let appointment of appointments">
+
+            <td>{{ appointment.appointment_id }}</td>
+
+            <td *ngIf="role.toLowerCase() === 'patient'">
+              {{ appointment.doctor_name || 'Doctor' }}
+            </td>
+
+            <td *ngIf="role.toLowerCase() === 'doctor'">
+              {{ appointment.patient_name || 'Patient' }}
+            </td>
+
+            <td>{{ appointment.appointment_date | date }}</td>
+
+            <td>{{ appointment.appointment_time }}</td>
+
+            <td>{{ appointment.reason }}</td>
+
+            <td>
+              <span class="status">
+                {{ appointment.status }}
+              </span>
+            </td>
+
+            <td>
+              <button
+                class="view-button"
+                (click)="viewAppointment(appointment.appointment_id)"
+              >
+                View Details
+              </button>
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <p *ngIf="appointments.length === 0">
+        No appointments found.
+      </p>
+
+    </div>
+
+    <div class="appointment-details" *ngIf="selectedAppointment">
+
+      <h3>Appointment Details</h3>
+
+      <p>
+        <b>Appointment ID:</b>
+        {{ selectedAppointment.appointment_id }}
+      </p>
+
+      <p>
+        <b>Patient ID:</b>
+        {{ selectedAppointment.patient_id }}
+      </p>
+
+      <p>
+        <b>Doctor ID:</b>
+        {{ selectedAppointment.doctor_id }}
+      </p>
+
+      <p>
+        <b>Doctor:</b>
+        {{ selectedAppointment.doctor_name || 'Not available' }}
+      </p>
+
+      <p>
+        <b>Patient:</b>
+        {{ selectedAppointment.patient_name || 'Not available' }}
+      </p>
+
+      <p>
+        <b>Date:</b>
+        {{ selectedAppointment.appointment_date | date }}
+      </p>
+
+      <p>
+        <b>Time:</b>
+        {{ selectedAppointment.appointment_time }}
+      </p>
+
+      <p>
+        <b>Reason:</b>
+        {{ selectedAppointment.reason }}
+      </p>
+
+      <p>
+        <b>Current Status:</b>
+        {{ selectedAppointment.status }}
+      </p>
+
+      <div
+        class="status-update"
+        *ngIf="role.toLowerCase() === 'doctor'"
+      >
+
+        <h4>Update Appointment Status</h4>
+
+        <label for="newStatus">New Status</label>
+
+        <input
+          type="text"
+          id="newStatus"
+          name="newStatus"
+          [(ngModel)]="newStatus"
+          placeholder="Enter status accepted by backend"
+        />
+
+        <button
+          class="update-button"
+          (click)="updateAppointmentStatus()"
+        >
+          Update Status
+        </button>
+
+      </div>
+
+      <button class="close-button" (click)="closeDetails()">
+        Close Details
+      </button>
+
+    </div>
+
+  </main>
+
+</div>

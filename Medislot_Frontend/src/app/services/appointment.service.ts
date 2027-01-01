@@ -37,11 +37,13 @@ export class AppointmentService {
 
   constructor(private http: HttpClient) { }
 
-  bookAppointment(data: BookAppointmentDTO): Observable<any> {
-    return this.http.post(
-      apiUrl + 'Appointment/BookAppointment', data
-    );
-  }
+ bookAppointment(data: BookAppointmentDTO): Observable<string> {
+  return this.http.post(
+    apiUrl + 'Appointment/BookAppointment',
+    data,
+    { responseType: 'text' }
+  );
+}
 
   getPatientAppointments(id: number): Observable<AppointmentModel[]> {
     return this.http.get<AppointmentModel[]>(
@@ -61,10 +63,12 @@ export class AppointmentService {
     );
   }
 
-  updateAppointmentStatus(data: UpdateAppointmentStatusDTO): Observable<any> {
-    return this.http.put(
-      apiUrl + 'Appointment/UpdateAppointmentStatus', data
-    );
-  }
+updateAppointmentStatus(data: UpdateAppointmentStatusDTO): Observable<string> {
+  return this.http.put(
+    apiUrl + 'Appointment/UpdateAppointmentStatus',
+    data,
+    { responseType: 'text' }
+  );
+}
 
 }

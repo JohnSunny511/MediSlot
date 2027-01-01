@@ -1,5 +1,6 @@
-
 import { Routes } from '@angular/router';
+
+import { authGuard } from './guards/auth.guard';
 
 import { LoginComponent } from './login/login.component';
 import { PatientRegisterComponent } from './patient-register/patient-register.component';
@@ -7,45 +8,30 @@ import { DoctorRegisterComponent } from './doctor-register/doctor-register.compo
 
 import { PatientDashboardComponent } from './patient-dashboard/patient-dashboard.component';
 import { DoctorDashboardComponent } from './doctor-dashboard/doctor-dashboard.component';
+
 import { DoctorListComponent } from './doctor-list/doctor-list.component';
 import { ProfileComponent } from './profile/profile.component';
 
-import { authGuard } from './guards/auth.guard';
+import { BookAppointmentComponent } from './book-appointment/book-appointment.component';
+import { AppointmentManagementComponent } from './appointment-management/appointment-management.component';
 
 export const routes: Routes = [
 
-  {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full'
-  },
+  // Default route
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
 
   // Public routes
-
-  {
-    path: 'login',
-    component: LoginComponent
-  },
-
-  {
-    path: 'register/patient',
-    component: PatientRegisterComponent
-  },
-
-  {
-    path: 'register/doctor',
-    component: DoctorRegisterComponent
-  },
+  { path: 'login', component: LoginComponent },
+  { path: 'patient/register', component: PatientRegisterComponent },
+  { path: 'doctor/register', component: DoctorRegisterComponent },
 
   // Patient routes
-
   {
     path: 'patient/dashboard',
     component: PatientDashboardComponent,
     canActivate: [authGuard],
     data: { role: 'Patient' }
   },
-
   {
     path: 'patient/profile',
     component: ProfileComponent,
@@ -54,14 +40,12 @@ export const routes: Routes = [
   },
 
   // Doctor routes
-
   {
     path: 'doctor/dashboard',
     component: DoctorDashboardComponent,
     canActivate: [authGuard],
     data: { role: 'Doctor' }
   },
-
   {
     path: 'doctor/profile',
     component: ProfileComponent,
@@ -69,12 +53,29 @@ export const routes: Routes = [
     data: { role: 'Doctor' }
   },
 
-  // Common authenticated route
-
+  // Doctor list - accessible to authenticated patients and doctors
   {
     path: 'doctors',
     component: DoctorListComponent,
     canActivate: [authGuard]
-  }
+  },
+
+  // Patient appointment booking
+  {
+    path: 'appointments/book/:doctorId',
+    component: BookAppointmentComponent,
+    canActivate: [authGuard],
+    data: { role: 'Patient' }
+  },
+
+  // Appointment management - accessible to both authenticated roles
+  {
+    path: 'appointments',
+    component: AppointmentManagementComponent,
+    canActivate: [authGuard]
+  },
+
+  // Unknown route
+  { path: '**', redirectTo: 'login' }
 
 ];

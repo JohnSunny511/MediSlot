@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { DoctorService, DoctorModel } from '../services/doctor.service';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-doctor-list',
@@ -16,8 +17,14 @@ export class DoctorListComponent implements OnInit {
   doctors: DoctorModel[] = [];
   specialization: string = '';
   selectedDoctor: DoctorModel | null = null;
+  role: string = '';
 
-  constructor(public rest: DoctorService) { }
+  constructor(
+    public rest: DoctorService,
+    public auth: AuthService
+  ) {
+    this.role = this.auth.getRole() || '';
+  }
 
   ngOnInit(): void {
     this.getAllDoctors();

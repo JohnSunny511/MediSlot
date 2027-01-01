@@ -97,3 +97,21 @@ th {
         min-width: 700px;
     }
 }
+
+.book-button {
+  display: inline-block;
+  padding: 10px 16px;
+  margin-right: 10px;
+  background-color: #2563eb;
+  color: white;
+  text-decoration: none;
+  border-radius: 5px;
+}
+
+.book-button:hover {
+  background-color: #1d4ed8;
+}
+
+.details-actions {
+  margin-top: 20px;
+}

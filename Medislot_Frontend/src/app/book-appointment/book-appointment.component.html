@@ -1,0 +1,103 @@
+<div class="booking-container">
+
+  <header class="page-header">
+    <h2>MediSlot - Book Appointment</h2>
+
+    <a routerLink="/doctors" class="back-link">
+      Back to Doctors
+    </a>
+  </header>
+
+  <main class="booking-content">
+
+    <div class="doctor-card" *ngIf="doctorData">
+
+      <h3>Selected Doctor</h3>
+
+      <p><b>Name:</b> {{ doctorData.doctor_name }}</p>
+      <p><b>Specialization:</b> {{ doctorData.specialization }}</p>
+      <p><b>Qualification:</b> {{ doctorData.qualification }}</p>
+      <p><b>Experience:</b> {{ doctorData.experience_years }} years</p>
+      <p><b>Consultation Fee:</b> {{ doctorData.consultation_fee | currency:'INR' }}</p>
+
+    </div>
+
+    <div class="booking-form">
+
+      <h3>Appointment Details</h3>
+
+      <form (ngSubmit)="bookAppointment()" #appointmentForm="ngForm">
+
+        <div class="form-group">
+
+          <label for="appointment_date">Appointment Date</label>
+
+          <input
+            type="date"
+            id="appointment_date"
+            name="appointment_date"
+            [(ngModel)]="appointment_date"
+            required
+          />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="appointment_time">Appointment Time</label>
+
+          <input
+            type="time"
+            id="appointment_time"
+            name="appointment_time"
+            [(ngModel)]="appointment_time"
+            required
+          />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="reason">Reason for Appointment</label>
+
+          <textarea
+            id="reason"
+            name="reason"
+            [(ngModel)]="reason"
+            rows="4"
+            placeholder="Describe your reason for consultation"
+            required
+          ></textarea>
+
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="appointmentForm.invalid || !doctorData"
+        >
+          Confirm Appointment
+        </button>
+
+      </form>
+
+      <p class="success-message" *ngIf="message">
+        {{ message }}
+      </p>
+
+      <p class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <button
+        *ngIf="message"
+        class="view-appointments-button"
+        (click)="goToAppointments()"
+      >
+        View My Appointments
+      </button>
+
+    </div>
+
+  </main>
+
+</div>

@@ -2613,18 +2613,710 @@ The frontend now supports:
 - Viewing patient and doctor profiles.
 - Role-based dashboard and profile navigation.
 
-## 11. Next Phase
-
-Phase 16 – Appointment Management.
-
-This phase will implement:
-- Appointment booking.
-- Patient appointment listing.
-- Doctor appointment listing.
-- Viewing individual appointment details.
-- Updating appointment status.
 
 
 
 ------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+# Phase 16 – Appointment Booking and Management
+
+## 1. Objective
+
+Implement appointment booking and management functionality in MediSlotFrontend.
+
+The patient should be able to:
+
+- Browse available doctors.
+- Search doctors by specialization.
+- View individual doctor details.
+- Book an appointment with a selected doctor.
+- View their booked appointments.
+- View individual appointment details.
+
+The doctor should be able to:
+
+- View patient appointments.
+- View individual appointment details.
+- Update appointment status.
+
+This phase integrates the existing Angular services with the ASP.NET Core backend appointment APIs.
+
+---
+
+## 2. Components Created
+
+### 2.1 BookAppointmentComponent
+
+Location:
+
+`src/app/book-appointment/`
+
+Files:
+
+- `book-appointment.component.ts`
+- `book-appointment.component.html`
+- `book-appointment.component.css`
+- `book-appointment.component.spec.ts`
+
+Responsibilities:
+
+1. Retrieve the doctor ID from the route parameter.
+2. Load the selected doctor's information.
+3. Retrieve the logged-in patient's ID through AuthService.
+4. Display a booking form.
+5. Collect appointment date, time and reason.
+6. Submit the booking request.
+7. Display success or error messages.
+8. Navigate to appointment management after successful booking.
+
+### 2.2 AppointmentManagementComponent
+
+Location:
+
+`src/app/appointment-management/`
+
+Files:
+
+- `appointment-management.component.ts`
+- `appointment-management.component.html`
+- `appointment-management.component.css`
+- `appointment-management.component.spec.ts`
+
+Responsibilities:
+
+1. Identify the logged-in user's role.
+2. Load appointments based on the user's role.
+3. Display appointment information.
+4. Retrieve individual appointment details.
+5. Allow doctors to update appointment status.
+6. Refresh appointment information after a successful update.
+
+A shared component is used because both patients and doctors need appointment management, but they retrieve different appointment lists.
+
+---
+
+## 3. Existing Files Modified
+
+### 3.1 doctor-list.component.ts
+
+Added AuthService to identify the logged-in user's role.
+
+The component now determines whether the current user is a patient or doctor.
+
+### 3.2 doctor-list.component.html
+
+Added the Book Appointment button inside the selected doctor's details section.
+
+The button is visible only to patients.
+
+It navigates using:
+
+`/appointments/book/:doctorId`
+
+The selected doctor's ID is passed dynamically through RouterLink.
+
+Also corrected dashboard navigation:
+
+- Patient → `/patient/dashboard`
+- Doctor → `/doctor/dashboard`
+
+### 3.3 patient-dashboard.component.html
+
+Added navigation to:
+
+`/appointments`
+
+Patients can now access complete appointment management from their dashboard.
+
+### 3.4 doctor-dashboard.component.html
+
+Added navigation to:
+
+`/appointments`
+
+Doctors can access patient appointments and update appointment status.
+
+### 3.5 app.routes.ts
+
+Added two routes:
+
+Patient booking:
+
+`/appointments/book/:doctorId`
+
+Appointment management:
+
+`/appointments`
+
+The existing authGuard protects both routes.
+
+---
+
+## 4. Routing Configuration
+
+| Route | Access | Purpose |
+|---|---|---|
+| `/doctors` | Authenticated users | Browse doctors |
+| `/appointments/book/:doctorId` | Patient | Book appointment |
+| `/appointments` | Patient and Doctor | Manage appointments |
+| `/patient/dashboard` | Patient | Patient dashboard |
+| `/doctor/dashboard` | Doctor | Doctor dashboard |
+| `/patient/profile` | Patient | Patient profile |
+| `/doctor/profile` | Doctor | Doctor profile |
+
+### Why is the booking route patient-only?
+
+Doctors should not book appointments through the patient booking workflow.
+
+The route uses:
+
+`data: { role: 'Patient' }`
+
+### Why does appointment management not specify a role?
+
+Both patients and doctors need access to this page.
+
+The authGuard checks authentication, and the component determines which appointment API to call based on the logged-in role.
+
+---
+
+## 5. API Integration
+
+The existing AppointmentService and DoctorService from Phase 12 were reused.
+
+| Service method | HTTP method | Backend endpoint | Purpose |
+|---|---|---|---|
+| `getDoctorById()` | GET | `/Doctor/GetDoctorById/{id}` | Load selected doctor |
+| `bookAppointment()` | POST | `/Appointment/BookAppointment` | Book appointment |
+| `getPatientAppointments()` | GET | `/Appointment/GetPatientAppointments/{id}` | Load patient appointments |
+| `getDoctorAppointments()` | GET | `/Appointment/GetDoctorAppointments/{id}` | Load doctor appointments |
+| `getAppointmentById()` | GET | `/Appointment/GetAppointmentById/{id}` | Load appointment details |
+| `updateAppointmentStatus()` | PUT | `/Appointment/UpdateAppointmentStatus` | Update appointment status |
+
+No additional API service was created.
+
+---
+
+## 6. DTOs Used
+
+### 6.1 BookAppointmentDTO
+
+```typescript
+export interface BookAppointmentDTO {
+  patient_id: number;
+  doctor_id: number;
+  appointment_date: string;
+  appointment_time: string;
+  reason: string;
+}
+```
+
+The patient ID comes from AuthService.
+
+The doctor ID comes from the route parameter.
+
+The remaining values are collected from the booking form.
+
+### 6.2 UpdateAppointmentStatusDTO
+
+```typescript
+export interface UpdateAppointmentStatusDTO {
+  appointment_id: number;
+  status: string;
+}
+```
+
+The appointment ID comes from the selected appointment.
+
+The status is entered by the doctor.
+
+The frontend does not assume predefined status values because the permitted values are determined by the backend.
+
+---
+
+## 7. Important API Integration Issues and Their Solutions
+
+During testing, two API integration problems were identified and corrected.
+
+These are important because the backend was working correctly, but Angular was not interpreting its responses correctly.
+
+### 7.1 Issue One – Appointment Booking Returned HTTP 400
+
+**Observed error:**
+
+```text
+POST /Appointment/BookAppointment
+
+400 Bad Request
+
+One or more validation errors occurred.
+```
+
+The booking API worked successfully when tested through Swagger, but the Angular request returned a validation error.
+
+The successful Swagger request used:
+
+```json
+{
+  "patient_id": 8,
+  "doctor_id": 9,
+  "appointment_date": "2027-01-05",
+  "appointment_time": "10:30:00",
+  "reason": "Chest discomfort and occasional shortness of breath"
+}
+```
+
+The Angular time input returned a value in this format:
+
+`10:30`
+
+However, the successful backend request used:
+
+`10:30:00`
+
+**Cause:**
+
+The Angular time input returned `HH:mm`, whereas the backend expected a time value compatible with the `HH:mm:ss` format.
+
+**Solution:**
+
+Updated the appointment request to append seconds when necessary.
+
+```typescript
+const appointmentData: BookAppointmentDTO = {
+  patient_id: this.patientId,
+  doctor_id: this.doctorId,
+  appointment_date: this.appointment_date,
+  appointment_time: this.appointment_time.length === 5
+    ? this.appointment_time + ':00'
+    : this.appointment_time,
+  reason: this.reason
+};
+```
+
+This ensures that the request sends:
+
+`10:30:00`
+
+instead of:
+
+`10:30`
+
+**Result:**
+
+The request passed backend validation and the appointment was successfully booked.
+
+### 7.2 Issue Two – HTTP 200 but Angular Reported a JSON Parsing Error
+
+After correcting the time format, the booking operation succeeded on the backend.
+
+However, Angular displayed:
+
+```text
+HttpErrorResponse
+
+status: 200
+statusText: "OK"
+
+Unexpected token 'A',
+"Appointment..." is not valid JSON
+```
+
+The backend response was:
+
+```text
+Appointment Booked Successfully
+```
+
+**Cause:**
+
+Angular HttpClient expects JSON responses by default.
+
+However, the backend returned plain text.
+
+The backend operation succeeded, but Angular attempted to parse the plain-text response as JSON.
+
+This produced a parsing error even though the HTTP response was successful.
+
+**Solution:**
+
+Modified `bookAppointment()` in `appointment.service.ts`.
+
+```typescript
+bookAppointment(data: BookAppointmentDTO): Observable<string> {
+  return this.http.post(
+    this.apiUrl + 'Appointment/BookAppointment',
+    data,
+    { responseType: 'text' }
+  );
+}
+```
+
+The `responseType: 'text'` option tells Angular to interpret the response as plain text rather than JSON.
+
+The component was also updated to handle the response as a string.
+
+```typescript
+bookAppointment(): void {
+
+  this.message = '';
+  this.errorMessage = '';
+
+  if (!this.appointment_date || !this.appointment_time || !this.reason.trim()) {
+    this.errorMessage = 'Please fill in all appointment details.';
+    return;
+  }
+
+  const appointmentData: BookAppointmentDTO = {
+    patient_id: this.patientId,
+    doctor_id: this.doctorId,
+    appointment_date: this.appointment_date,
+    appointment_time: this.appointment_time.length === 5
+      ? this.appointment_time + ':00'
+      : this.appointment_time,
+    reason: this.reason
+  };
+
+  console.log('Appointment request:', appointmentData);
+
+  this.appointmentService.bookAppointment(appointmentData).subscribe({
+    next: (response) => {
+
+      this.message = response || 'Appointment booked successfully.';
+
+      this.appointment_date = '';
+      this.appointment_time = '';
+      this.reason = '';
+
+    },
+    error: (err) => {
+
+      console.error('Error booking appointment:', err);
+
+      this.errorMessage =
+        err.error?.message || 'Unable to book appointment. Please try again.';
+
+    }
+  });
+
+}
+```
+
+**Result:**
+
+Angular correctly received the plain-text response.
+
+The booking operation displayed:
+
+`Appointment Booked Successfully`
+
+### 7.3 Issue Three – Appointment Status Update Returned a JSON Parsing Error
+
+The same problem occurred while updating appointment status.
+
+**Observed error:**
+
+```text
+PUT /Appointment/UpdateAppointmentStatus
+
+status: 200
+statusText: "OK"
+
+Unexpected token 'A',
+"Appointment..." is not valid JSON
+```
+
+The backend response was:
+
+```text
+Appointment Status Updated Successfully
+```
+
+The status update was successfully executed by the backend, but Angular attempted to parse the plain-text response as JSON.
+
+**Cause:**
+
+The `updateAppointmentStatus()` service method used the default JSON response type.
+
+The backend returned plain text instead.
+
+**Solution – Update appointment.service.ts**
+
+Modified the service method:
+
+```typescript
+updateAppointmentStatus(data: UpdateAppointmentStatusDTO): Observable<string> {
+  return this.http.put(
+    this.apiUrl + 'Appointment/UpdateAppointmentStatus',
+    data,
+    { responseType: 'text' }
+  );
+}
+```
+
+This makes the status update service consistent with the actual backend response type.
+
+**Solution – Update appointment-management.component.ts**
+
+Replaced the status update method:
+
+```typescript
+updateAppointmentStatus(): void {
+
+  if (!this.selectedAppointment) {
+    this.errorMessage = 'Please select an appointment first.';
+    return;
+  }
+
+  if (!this.newStatus.trim()) {
+    this.errorMessage = 'Please enter an appointment status.';
+    return;
+  }
+
+  const statusData: UpdateAppointmentStatusDTO = {
+    appointment_id: this.selectedAppointment.appointment_id,
+    status: this.newStatus.trim()
+  };
+
+  this.appointmentService.updateAppointmentStatus(statusData).subscribe({
+    next: (response) => {
+
+      this.message = response || 'Appointment status updated successfully.';
+      this.errorMessage = '';
+
+      this.getAppointments();
+      this.viewAppointment(statusData.appointment_id);
+
+    },
+    error: (err) => {
+
+      console.error('Error updating appointment status:', err);
+
+      this.errorMessage = 'Unable to update appointment status.';
+      this.message = '';
+
+    }
+  });
+
+}
+```
+
+**Why was this component method updated?**
+
+The method now:
+
+1. Checks that an appointment is selected.
+2. Checks that a status has been entered.
+3. Creates the correct UpdateAppointmentStatusDTO.
+4. Sends the update request.
+5. Displays the actual plain-text response.
+6. Refreshes the appointment list.
+7. Reloads the updated appointment details.
+
+**Result:**
+
+The doctor can update appointment status successfully without Angular reporting a false JSON parsing error.
+
+---
+
+## 8. Understanding the HTTP 401 Errors During Testing
+
+During the initial Angular testing, several protected API requests returned HTTP 401 Unauthorized.
+
+Affected endpoints included:
+
+- `/Doctor/GetAllDoctors`
+- `/Doctor/GetDoctorById/{id}`
+- `/Patient/GetProfile/{id}`
+- `/Appointment/GetPatientAppointments/{id}`
+
+The booking endpoint also returned an authorization error during initial testing.
+
+The backend APIs require a JWT token in the Authorization header.
+
+The Swagger test succeeded because a valid Bearer token was supplied.
+
+The Angular application uses the Phase 13 authentication interceptor to attach the stored token to protected requests.
+
+The initial 401 errors indicated that the Angular requests were not being accepted as authenticated requests. These should be investigated separately from the later 400 validation and HTTP 200 parsing errors.
+
+The successful booking and status-update tests confirm that their respective request and response handling was corrected. They do not, by themselves, establish that every protected endpoint's authentication issue has been resolved.
+
+---
+
+## 9. Design Decisions
+
+### 9.1 Why use a route parameter for doctor ID?
+
+The selected doctor must be identifiable on the booking page.
+
+Passing the doctor ID through the URL allows the booking component to retrieve the correct doctor information without requiring the user to select the doctor again.
+
+### 9.2 Why use a shared AppointmentManagementComponent?
+
+Both roles need appointment management.
+
+Instead of creating separate patient and doctor appointment components, one component checks the logged-in role and calls the appropriate service method.
+
+This reduces duplicated code.
+
+### 9.3 Why use template-driven forms?
+
+The booking form has a small number of input fields.
+
+Using FormsModule and ngModel provides a straightforward implementation without introducing unnecessary form abstractions.
+
+### 9.4 Why reuse AuthService?
+
+The patient ID and doctor ID are already available through the authenticated login information.
+
+Using AuthService avoids asking users to enter their own IDs.
+
+### 9.5 Why use responseType: 'text'?
+
+The backend returns plain-text messages instead of JSON for the booking and status-update endpoints.
+
+Angular HttpClient defaults to JSON parsing.
+
+Specifying `responseType: 'text'` ensures that Angular interprets the response correctly.
+
+This is an API response-format decision, not a change to the backend's business logic.
+
+### 9.6 Why append seconds to appointment time?
+
+The browser's HTML time input returns `HH:mm`.
+
+The successful backend request uses `HH:mm:ss`.
+
+Appending seconds makes the Angular request match the tested backend request format.
+
+---
+
+## 10. Complete User Workflow
+
+### Patient Workflow
+
+1. Login.
+2. Open the patient dashboard.
+3. Click Find Doctors.
+4. Search doctors by specialization if required.
+5. Click View Details.
+6. Click Book Appointment.
+7. Enter appointment date.
+8. Enter appointment time.
+9. Enter reason for consultation.
+10. Click Confirm Appointment.
+11. Receive the backend success message.
+12. Click View My Appointments.
+13. View appointment records.
+14. Select an appointment to view its details.
+
+### Doctor Workflow
+
+1. Login.
+2. Open the doctor dashboard.
+3. Click Patient Appointments.
+4. View patient appointment records.
+5. Select an appointment.
+6. View appointment details.
+7. Enter a backend-supported status.
+8. Click Update Status.
+9. Receive the backend success message.
+10. View the refreshed appointment information.
+
+---
+
+## 11. Testing Checklist
+
+### Doctor Listing and Booking
+
+- [ ] Patient can open the doctor list.
+- [ ] Doctor list loads correctly.
+- [ ] Specialization search works.
+- [ ] View Details displays the selected doctor.
+- [ ] Book Appointment button is visible to patients.
+- [ ] Booking page loads the correct doctor.
+- [ ] Patient ID is retrieved correctly.
+- [ ] Doctor ID is retrieved correctly.
+- [ ] Appointment time is sent in the required format.
+- [ ] Booking request succeeds.
+- [ ] Plain-text success response displays correctly.
+
+### Patient Appointment Management
+
+- [ ] Patient appointment list loads.
+- [ ] Patient can view appointment details.
+- [ ] Patient cannot see the status update controls.
+- [ ] Navigation back to the patient dashboard works.
+
+### Doctor Appointment Management
+
+- [ ] Doctor appointment list loads.
+- [ ] Doctor can view appointment details.
+- [ ] Doctor can update appointment status.
+- [ ] Plain-text update response displays correctly.
+- [ ] Appointment list refreshes after status update.
+- [ ] Selected appointment displays its updated status.
+
+### Authentication
+
+- [ ] Protected requests include the JWT Bearer token.
+- [ ] Patient cannot access doctor-only dashboard routes.
+- [ ] Doctor cannot access patient-only dashboard routes.
+- [ ] Unauthenticated users are redirected to login.
+
+---
+
+## 12. Files and Services Summary
+
+### New Components
+
+- BookAppointmentComponent
+- AppointmentManagementComponent
+
+### Modified Components
+
+- DoctorListComponent
+- PatientDashboardComponent
+- DoctorDashboardComponent
+
+### Modified Routing
+
+- `app.routes.ts`
+
+### Modified Service Methods
+
+In `appointment.service.ts`:
+
+- `bookAppointment()` – explicitly returns plain text.
+- `updateAppointmentStatus()` – explicitly returns plain text.
+
+### Existing Services Reused
+
+- AuthService
+- DoctorService
+- AppointmentService
+
+No additional service layer or backend endpoint was introduced.
+
+---
+
+
+## 13. Result
+
+Phase 16 implements patient appointment booking and shared patient/doctor appointment management.
+
+The booking and status-update integrations were adjusted to match the actual backend response formats.
+
+The appointment time is also formatted to match the successful backend request.
+
+The remaining verification includes checking all protected API requests and completing the full patient and doctor workflows.
+
+---------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
 

@@ -4,8 +4,16 @@
     <h2>MediSlot - Find Doctors</h2>
 
     <a
-      *ngIf="true"
+      *ngIf="role.toLowerCase() === 'patient'"
       routerLink="/patient/dashboard"
+      class="back-link"
+    >
+      Back to Dashboard
+    </a>
+
+    <a
+      *ngIf="role.toLowerCase() === 'doctor'"
+      routerLink="/doctor/dashboard"
       class="back-link"
     >
       Back to Dashboard
@@ -27,7 +35,10 @@
 
       <button (click)="searchDoctors()">Search</button>
 
-      <button class="reset-button" (click)="specialization=''; getAllDoctors()">
+      <button
+        class="reset-button"
+        (click)="specialization = ''; getAllDoctors()"
+      >
         Show All
       </button>
 
@@ -86,9 +97,21 @@
       <p><b>Phone:</b> {{ selectedDoctor.phone }}</p>
       <p><b>Email:</b> {{ selectedDoctor.email }}</p>
 
-      <button (click)="selectedDoctor = null">
-        Close Details
-      </button>
+      <div class="details-actions">
+
+        <a
+          *ngIf="role.toLowerCase() === 'patient'"
+          [routerLink]="['/appointments/book', selectedDoctor.doctor_id]"
+          class="book-button"
+        >
+          Book Appointment
+        </a>
+
+        <button (click)="selectedDoctor = null">
+          Close Details
+        </button>
+
+      </div>
 
     </div>
 
