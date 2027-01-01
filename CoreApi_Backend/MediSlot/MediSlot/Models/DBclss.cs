@@ -701,12 +701,29 @@ namespace MediSlot.Models
                 obj.prescription_date = Convert.ToDateTime(dr["prescription_date"]);
                 obj.remarks = dr["remarks"].ToString();
 
-                obj.item_id = Convert.ToInt32(dr["item_id"]);
-                obj.medicine_name = dr["medicine_name"].ToString();
-                obj.dosage = dr["dosage"].ToString();
-                obj.frequency = dr["frequency"].ToString();
-                obj.duration = dr["duration"].ToString();
-                obj.instructions = dr["instructions"].ToString();
+                obj.item_id = dr.IsDBNull(dr.GetOrdinal("item_id"))
+            ? 0
+            : Convert.ToInt32(dr["item_id"]);
+
+                obj.medicine_name = dr.IsDBNull(dr.GetOrdinal("medicine_name"))
+                    ? ""
+                    : dr["medicine_name"].ToString();
+
+                obj.dosage = dr.IsDBNull(dr.GetOrdinal("dosage"))
+                    ? ""
+                    : dr["dosage"].ToString();
+
+                obj.frequency = dr.IsDBNull(dr.GetOrdinal("frequency"))
+                    ? ""
+                    : dr["frequency"].ToString();
+
+                obj.duration = dr.IsDBNull(dr.GetOrdinal("duration"))
+                    ? ""
+                    : dr["duration"].ToString();
+
+                obj.instructions = dr.IsDBNull(dr.GetOrdinal("instructions"))
+                    ? ""
+                    : dr["instructions"].ToString();
 
                 lst.Add(obj);
             }

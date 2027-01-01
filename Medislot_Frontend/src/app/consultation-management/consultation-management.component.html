@@ -1,0 +1,164 @@
+
+<div class="page-container">
+
+  <header class="page-header">
+    <h2>MediSlot - Consultations</h2>
+
+    <nav>
+      <a *ngIf="role.toLowerCase() === 'doctor'" routerLink="/doctor/dashboard">
+        Dashboard
+      </a>
+
+      <a *ngIf="role.toLowerCase() === 'patient'" routerLink="/patient/dashboard">
+        Dashboard
+      </a>
+
+      <a routerLink="/appointments">Appointments</a>
+      <a routerLink="/prescriptions">Prescriptions</a>
+    </nav>
+  </header>
+
+  <main class="page-content">
+
+    <h2>Consultation Management</h2>
+
+    <p class="success-message" *ngIf="message">
+      {{ message }}
+    </p>
+
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <!-- Doctor consultation form -->
+
+    <div class="form-card" *ngIf="role.toLowerCase() === 'doctor'">
+
+      <h3>Add Consultation</h3>
+
+      <form (ngSubmit)="addConsultation()">
+
+        <label>Select Appointment</label>
+
+        <select
+          name="appointmentId"
+          [(ngModel)]="appointmentId"
+          required>
+
+          <option [ngValue]="0" disabled>Select Appointment</option>
+
+          <option
+            *ngFor="let appointment of appointments"
+            [ngValue]="appointment.appointment_id">
+
+            Appointment #{{ appointment.appointment_id }}
+            - {{ appointment.patient_name || 'Patient' }}
+            - {{ appointment.appointment_date | date }}
+
+          </option>
+
+        </select>
+
+        <label>Symptoms</label>
+
+        <textarea
+          name="symptoms"
+          [(ngModel)]="symptoms"
+          required>
+        </textarea>
+
+        <label>Diagnosis</label>
+
+        <textarea
+          name="diagnosis"
+          [(ngModel)]="diagnosis"
+          required>
+        </textarea>
+
+        <label>Doctor Notes</label>
+
+        <textarea
+          name="doctor_notes"
+          [(ngModel)]="doctor_notes"
+          required>
+        </textarea>
+
+        <label>Consultation Date</label>
+
+        <input
+          type="date"
+          name="consultation_date"
+          [(ngModel)]="consultation_date"
+          required>
+
+        <button type="submit">Add Consultation</button>
+
+      </form>
+
+    </div>
+
+    <!-- Consultation history for both roles -->
+
+    <div class="table-section">
+
+      <h3>
+        {{ role.toLowerCase() === 'doctor' ? 'My Consultations' : 'My Consultation History' }}
+      </h3>
+
+      <table *ngIf="consultations.length > 0">
+
+        <thead>
+          <tr>
+            <th>Consultation ID</th>
+            <th>Appointment ID</th>
+
+            <th *ngIf="role.toLowerCase() === 'patient'">
+              Doctor
+            </th>
+
+            <th *ngIf="role.toLowerCase() === 'doctor'">
+              Patient
+            </th>
+
+            <th>Symptoms</th>
+            <th>Diagnosis</th>
+            <th>Notes</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let consultation of consultations">
+
+            <td>{{ consultation.consultation_id }}</td>
+            <td>{{ consultation.appointment_id }}</td>
+
+            <td *ngIf="role.toLowerCase() === 'patient'">
+              {{ consultation.doctor_name || 'Doctor' }}
+            </td>
+
+            <td *ngIf="role.toLowerCase() === 'doctor'">
+              {{ consultation.patient_name || 'Patient' }}
+            </td>
+
+            <td>{{ consultation.symptoms }}</td>
+            <td>{{ consultation.diagnosis }}</td>
+            <td>{{ consultation.doctor_notes }}</td>
+            <td>{{ consultation.consultation_date | date }}</td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <p *ngIf="consultations.length === 0">
+        No consultations found.
+      </p>
+
+    </div>
+
+  </main>
+
+</div>

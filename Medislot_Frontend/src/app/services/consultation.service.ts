@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -35,9 +36,11 @@ export class ConsultationService {
 
   constructor(private http: HttpClient) { }
 
-  addConsultation(data: AddConsultationDTO): Observable<any> {
+  addConsultation(data: AddConsultationDTO): Observable<string> {
     return this.http.post(
-      apiUrl + 'Consultation/AddConsultation', data
+      apiUrl + 'Consultation/AddConsultation',
+      data,
+      { responseType: 'text' }
     );
   }
 

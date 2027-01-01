@@ -1,0 +1,204 @@
+
+<div class="page-container">
+
+  <header class="page-header">
+    <h2>MediSlot - Prescriptions</h2>
+
+    <nav>
+      <a *ngIf="role.toLowerCase() === 'doctor'" routerLink="/doctor/dashboard">Dashboard</a>
+      <a *ngIf="role.toLowerCase() === 'patient'" routerLink="/patient/dashboard">Dashboard</a>
+      <a routerLink="/consultations">Consultations</a>
+      <a routerLink="/appointments">Appointments</a>
+    </nav>
+  </header>
+
+  <main class="page-content">
+
+    <h2>Prescription Management</h2>
+
+    <p class="success-message" *ngIf="message">{{ message }}</p>
+    <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <!-- Doctor creates a prescription -->
+
+    <div class="form-card" *ngIf="role.toLowerCase() === 'doctor'">
+
+      <h3>Create Prescription</h3>
+
+      <form (ngSubmit)="createPrescription()">
+
+        <label>Select Consultation</label>
+
+        <select name="consultationId" [(ngModel)]="consultationId" required>
+          <option [ngValue]="0" disabled>Select Consultation</option>
+
+          <option
+            *ngFor="let consultation of consultations"
+            [ngValue]="consultation.consultation_id">
+
+            Consultation #{{ consultation.consultation_id }}
+            - {{ consultation.patient_name || 'Patient' }}
+            - {{ consultation.consultation_date | date }}
+
+          </option>
+        </select>
+
+        <label>Prescription Date</label>
+
+        <input
+          type="date"
+          name="prescription_date"
+          [(ngModel)]="prescription_date"
+          required>
+
+        <label>Remarks</label>
+
+        <textarea
+          name="remarks"
+          [(ngModel)]="remarks"
+          required>
+        </textarea>
+
+        <button type="submit">Create Prescription</button>
+
+      </form>
+
+    </div>
+
+    <!-- Doctor adds medicine items to the created prescription -->
+
+    <div
+      class="form-card"
+      *ngIf="role.toLowerCase() === 'doctor' && prescriptionId > 0">
+
+      <h3>Add Medicine Item</h3>
+
+      <p>Prescription ID: <b>{{ prescriptionId }}</b></p>
+
+      <form (ngSubmit)="addPrescriptionItem()">
+
+        <label>Medicine Name</label>
+        <input
+          type="text"
+          name="medicine_name"
+          [(ngModel)]="medicine_name"
+          required>
+
+        <label>Dosage</label>
+        <input
+          type="text"
+          name="dosage"
+          [(ngModel)]="dosage"
+          required>
+
+        <label>Frequency</label>
+        <input
+          type="text"
+          name="frequency"
+          [(ngModel)]="frequency"
+          required>
+
+        <label>Duration</label>
+        <input
+          type="text"
+          name="duration"
+          [(ngModel)]="duration"
+          required>
+
+        <label>Instructions</label>
+        <textarea
+          name="instructions"
+          [(ngModel)]="instructions"
+          required>
+        </textarea>
+
+        <button type="submit">Add Medicine</button>
+
+      </form>
+
+    </div>
+
+    <!-- Patient prescription list -->
+
+    <div class="table-section" *ngIf="role.toLowerCase() === 'patient'">
+
+      <h3>My Prescriptions</h3>
+
+      <table *ngIf="prescriptions.length > 0">
+
+        <thead>
+          <tr>
+            <th>Prescription ID</th>
+            <th>Consultation ID</th>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Remarks</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let prescription of prescriptions">
+
+            <td>{{ prescription.prescription_id }}</td>
+            <td>{{ prescription.consultation_id }}</td>
+            <td>{{ prescription.doctor_name || 'Doctor' }}</td>
+            <td>{{ prescription.prescription_date | date }}</td>
+            <td>{{ prescription.remarks }}</td>
+
+            <td>
+              <button
+                type="button"
+                (click)="viewPrescription(prescription.prescription_id)">
+                View Details
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+
+      </table>
+
+      <p *ngIf="prescriptions.length === 0">
+        No prescriptions found.
+      </p>
+
+    </div>
+
+    <!-- Prescription medicine details -->
+
+    <div class="table-section" *ngIf="selectedPrescription.length > 0">
+
+      <h3>Prescription Details</h3>
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Medicine</th>
+            <th>Dosage</th>
+            <th>Frequency</th>
+            <th>Duration</th>
+            <th>Instructions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of selectedPrescription">
+
+            <td>{{ item.medicine_name || '-' }}</td>
+            <td>{{ item.dosage || '-' }}</td>
+            <td>{{ item.frequency || '-' }}</td>
+            <td>{{ item.duration || '-' }}</td>
+            <td>{{ item.instructions || '-' }}</td>
+
+          </tr>
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </main>
+
+</div>

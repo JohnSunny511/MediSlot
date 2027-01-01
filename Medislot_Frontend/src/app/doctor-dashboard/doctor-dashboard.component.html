@@ -1,17 +1,19 @@
 <div class="dashboard-container">
 
-  <header class="dashboard-header">
+ 
+<header class="dashboard-header">
+  <h2>MediSlot</h2>
 
-    <h2>MediSlot</h2>
+  <nav>
+    <a routerLink="/appointments">Patient Appointments</a>
+    <a routerLink="/consultations">Consultations</a>
+    <a routerLink="/prescriptions">Prescriptions</a>
+    <a routerLink="/doctor/profile">My Profile</a>
+    <a routerLink="/doctors">Doctors</a>
+    <button (click)="logout()">Logout</button>
+  </nav>
+</header>
 
-    <nav>
-      <a routerLink="/appointments">Patient Appointments</a>
-      <a routerLink="/doctor/profile">My Profile</a>
-      <a routerLink="/doctors">Doctors</a>
-      <button (click)="logout()">Logout</button>
-    </nav>
-
-  </header>
 
   <main class="dashboard-content">
 

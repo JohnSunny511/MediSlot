@@ -3318,5 +3318,317 @@ The remaining verification includes checking all protected API requests and comp
 
 
 
+# Phase 17 – Consultation and Prescription Management
 
+## 1. Objective
+
+Implement consultation and prescription management in the MediSlot Angular frontend using the existing ASP.NET Core Web API.
+
+The implementation supports:
+
+- Doctors creating consultations for appointments.
+- Patients viewing their consultation history.
+- Doctors creating prescriptions for consultations.
+- Doctors adding medicine items to prescriptions.
+- Patients viewing prescriptions and medicine details.
+
+## 2. Frontend Files Created
+
+### Consultation Management
+
+- `src/app/consultation-management/consultation-management.component.ts`
+- `src/app/consultation-management/consultation-management.component.html`
+- `src/app/consultation-management/consultation-management.component.css`
+- `src/app/consultation-management/consultation-management.component.spec.ts`
+
+### Prescription Management
+
+- `src/app/prescription-management/prescription-management.component.ts`
+- `src/app/prescription-management/prescription-management.component.html`
+- `src/app/prescription-management/prescription-management.component.css`
+- `src/app/prescription-management/prescription-management.component.spec.ts`
+
+## 3. Frontend Files Modified
+
+- `src/app/services/consultation.service.ts`
+- `src/app/services/prescription.service.ts`
+- `src/app/app.routes.ts`
+- `src/app/patient-dashboard/patient-dashboard.component.html`
+- `src/app/doctor-dashboard/doctor-dashboard.component.html`
+
+## 4. Backend File Modified
+
+- `MediSlot/Models/DBclss.cs`
+
+The `SelectPrescriptionByIdDB()` method was updated to handle SQL NULL values in prescription-item columns.
+
+## 5. Consultation Management
+
+### Component Purpose
+
+The ConsultationManagementComponent provides consultation functionality for doctors and patients.
+
+### Doctor Functionality
+
+1. Retrieves the logged-in doctor's ID using AuthService.
+2. Retrieves the doctor's appointments using AppointmentService.
+3. Displays available appointments.
+4. Allows the doctor to select an appointment.
+5. Obtains the appointment ID, patient ID and doctor ID from the selected appointment.
+6. Collects symptoms, diagnosis, doctor notes and consultation date.
+7. Sends the AddConsultationDTO to the backend.
+8. Refreshes the consultation list after successful creation.
+
+### Patient Functionality
+
+1. Retrieves the logged-in patient's ID.
+2. Calls GetPatientConsultations.
+3. Displays the patient's consultation history.
+
+### Why an appointment is selected first
+
+A consultation must be associated with an existing appointment.
+
+Selecting an appointment allows the frontend to use the actual appointment, patient and doctor IDs instead of asking the doctor to manually enter those values.
+
+## 6. Prescription Management
+
+### Component Purpose
+
+The PrescriptionManagementComponent allows doctors to create prescriptions and add medicine items. Patients can view their prescription information.
+
+### Doctor Workflow
+
+1. Retrieves the doctor's consultations.
+2. Allows the doctor to select a consultation.
+3. Uses the selected consultation's ID, patient ID and doctor ID.
+4. Creates a prescription.
+5. Receives the newly generated prescription ID.
+6. Displays the Add Medicine Item form.
+7. Uses the prescription ID when adding medicine items.
+8. Retrieves prescription details after successfully adding an item.
+
+### Patient Workflow
+
+1. Retrieves the logged-in patient's ID.
+2. Calls GetPatientPrescriptions.
+3. Displays the patient's prescriptions.
+4. Allows the patient to select a prescription.
+5. Calls GetPrescriptionById to display medicine details.
+
+### Why prescription creation and medicine insertion are separate
+
+The backend provides two separate endpoints:
+
+- CreatePrescription creates the main prescription record.
+- AddPrescriptionItem adds an individual medicine item associated with the prescription.
+
+The prescription ID returned by the first operation is required by the second operation.
+
+## 7. API Response Type Decisions
+
+The backend returns different response formats for the three POST operations.
+
+| Endpoint | Backend response | Angular return type |
+|---|---|---|
+| AddConsultation | Plain-text message | `Observable<string>` |
+| CreatePrescription | JSON numeric ID | `Observable<number>` |
+| AddPrescriptionItem | Plain-text message | `Observable<string>` |
+
+### AddConsultation
+
+The backend returns a plain-text success message.
+
+The service uses `{ responseType: 'text' }` to prevent Angular from attempting to parse the response as JSON.
+
+### CreatePrescription
+
+The backend returns the newly created prescription ID as a JSON number.
+
+The service uses `Observable<number>`.
+
+The component stores this ID and uses it when adding medicine items.
+
+### AddPrescriptionItem
+
+The backend returns a plain-text success message.
+
+The service uses `Observable<string>` with `responseType: 'text'`.
+
+### GetPrescriptionById
+
+The endpoint returns a list of PrescriptionModel records. The existing array return type is retained.
+
+## 8. Prescription Details – Backend NULL Handling Fix
+
+### Problem
+
+When a prescription was created, the frontend immediately called GetPrescriptionById.
+
+However, the prescription did not yet contain any medicine items.
+
+The stored procedure returned the prescription record with NULL values for the medicine-item columns.
+
+The original backend code attempted to convert the nullable `item_id` directly:
+
+`Convert.ToInt32(dr["item_id"])`
+
+This caused:
+
+`System.InvalidCastException: Object cannot be cast from DBNull to other types.`
+
+The error occurred in `SelectPrescriptionByIdDB()` in DBclss.cs.
+
+### Root Cause
+
+The prescription and prescription-item records are separate.
+
+A prescription can exist without any medicine items.
+
+When the stored procedure uses a LEFT JOIN, the prescription can still be returned even when the matching item columns contain SQL NULL.
+
+### Backend Fix
+
+The backend method now checks nullable columns using `SqlDataReader.IsDBNull()`.
+
+The following defaults are used:
+
+| Column | Default when NULL |
+|---|---|
+| item_id | 0 |
+| medicine_name | Empty string |
+| dosage | Empty string |
+| frequency | Empty string |
+| duration | Empty string |
+| instructions | Empty string |
+
+This prevents the database reader from attempting to convert SQL NULL into a non-nullable value.
+
+It also allows the prescription record to be returned even when no medicine items have been added.
+
+## 9. Prescription Details – Frontend Workflow Fix
+
+### Problem
+
+Immediately after creating a prescription, the component called:
+
+`this.getPrescriptionDetails(response);`
+
+At that stage, the prescription existed, but its medicine items had not yet been added.
+
+This triggered an unnecessary details request.
+
+### Fix
+
+The immediate details request was removed from the successful prescription creation callback.
+
+The component now:
+
+1. Stores the returned prescription ID.
+2. Displays the successful creation message.
+3. Displays the Add Medicine Item form.
+4. Calls GetPrescriptionById after a medicine item is successfully added.
+
+This ensures that the details request occurs at the appropriate stage of the workflow.
+
+## 10. Routing
+
+Two authenticated routes were added:
+
+- `/consultations`
+- `/prescriptions`
+
+Both routes use the existing authGuard.
+
+The components determine the logged-in role and display the corresponding functionality.
+
+## 11. Dashboard Integration
+
+Patient dashboard navigation includes:
+
+- My Consultations
+- My Prescriptions
+
+Doctor dashboard navigation includes:
+
+- Consultations
+- Prescriptions
+
+Existing dashboard functionality and routes remain unchanged.
+
+## 12. Design Decisions
+
+### Reusing Existing Services
+
+The existing ConsultationService and PrescriptionService were reused instead of creating additional services.
+
+This maintains the established service structure from Phase 12.
+
+### Role-Based Component Behaviour
+
+Separate doctor and patient components were not created because both roles use the same consultation and prescription resources.
+
+Role-based conditions keep the implementation straightforward and avoid unnecessary duplication.
+
+### Template-Driven Forms
+
+Template-driven forms were retained because they are already used throughout MediSlotFrontend.
+
+Reactive forms were not introduced because they are unnecessary for the current requirements.
+
+### Existing Authentication
+
+The existing AuthService, HTTP interceptor and authGuard were reused.
+
+No new authentication implementation was required.
+
+### Plain CSS
+
+Pure CSS was used to maintain consistency with previous frontend phases.
+
+No external UI framework was introduced.
+
+## 13. Testing Checklist
+
+### Consultation
+
+- Doctor can view appointments.
+- Doctor can create a consultation for an appointment.
+- Patient can view consultation history.
+- Consultation creation returns the expected success response.
+
+### Prescription
+
+- Doctor can view consultations.
+- Doctor can create a prescription.
+- Prescription ID is correctly received and stored.
+- Add Medicine Item form appears after prescription creation.
+- Doctor can add medicine items using the prescription ID.
+- Prescription details are retrieved after adding medicine items.
+- Patient can view prescriptions.
+- Patient can view prescription medicine details.
+
+### Backend NULL Handling
+
+- GetPrescriptionById should return the prescription even when no medicine items exist.
+- NULL medicine-item columns should not cause InvalidCastException.
+- Prescriptions with medicine items should return their actual item details.
+
+### Integration
+
+- Plain-text responses are handled correctly.
+- JSON numeric responses are handled correctly.
+- Existing authentication and role-based navigation continue working.
+- Angular build completes successfully.
+
+## 14. Result
+
+Phase 17 implements consultation and prescription management.
+
+The prescription details workflow was also corrected to avoid requesting medicine details before items are added.
+
+The backend prescription reader was updated to handle nullable medicine-item columns.
+
+
+------------------------------------------------------------------------------------------------------------------------------------
 

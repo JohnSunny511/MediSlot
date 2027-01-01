@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -43,15 +44,18 @@ export class PrescriptionService {
 
   constructor(private http: HttpClient) { }
 
-  createPrescription(data: PrescriptionCreateDTO): Observable<any> {
-    return this.http.post(
-      apiUrl + 'Prescription/CreatePrescription', data
+  createPrescription(data: PrescriptionCreateDTO): Observable<number> {
+    return this.http.post<number>(
+      apiUrl + 'Prescription/CreatePrescription',
+      data
     );
   }
 
-  addPrescriptionItem(data: PrescriptionItemDTO): Observable<any> {
+  addPrescriptionItem(data: PrescriptionItemDTO): Observable<string> {
     return this.http.post(
-      apiUrl + 'Prescription/AddPrescriptionItem', data
+      apiUrl + 'Prescription/AddPrescriptionItem',
+      data,
+      { responseType: 'text' }
     );
   }
 

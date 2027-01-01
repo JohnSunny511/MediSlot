@@ -1,3 +1,4 @@
+
 import { Routes } from '@angular/router';
 
 import { authGuard } from './guards/auth.guard';
@@ -14,6 +15,9 @@ import { ProfileComponent } from './profile/profile.component';
 
 import { BookAppointmentComponent } from './book-appointment/book-appointment.component';
 import { AppointmentManagementComponent } from './appointment-management/appointment-management.component';
+
+import { ConsultationManagementComponent } from './consultation-management/consultation-management.component';
+import { PrescriptionManagementComponent } from './prescription-management/prescription-management.component';
 
 export const routes: Routes = [
 
@@ -53,25 +57,37 @@ export const routes: Routes = [
     data: { role: 'Doctor' }
   },
 
-  // Doctor list - accessible to authenticated patients and doctors
+  // Doctor list
   {
     path: 'doctors',
     component: DoctorListComponent,
     canActivate: [authGuard]
   },
 
-  // Patient appointment booking
+  // Appointment routes
   {
     path: 'appointments/book/:doctorId',
     component: BookAppointmentComponent,
     canActivate: [authGuard],
     data: { role: 'Patient' }
   },
-
-  // Appointment management - accessible to both authenticated roles
   {
     path: 'appointments',
     component: AppointmentManagementComponent,
+    canActivate: [authGuard]
+  },
+
+  // Consultation management
+  {
+    path: 'consultations',
+    component: ConsultationManagementComponent,
+    canActivate: [authGuard]
+  },
+
+  // Prescription management
+  {
+    path: 'prescriptions',
+    component: PrescriptionManagementComponent,
     canActivate: [authGuard]
   },
 
