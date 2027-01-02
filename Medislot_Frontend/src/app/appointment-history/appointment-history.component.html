@@ -1,0 +1,121 @@
+<div class="appointment-container">
+
+  <header class="page-header">
+
+    <h2>MediSlot - Appointment History</h2>
+
+    <nav>
+
+      <a
+        *ngIf="role.toLowerCase() === 'patient'"
+        routerLink="/patient/dashboard">
+        Dashboard
+      </a>
+
+      <a
+        *ngIf="role.toLowerCase() === 'doctor'"
+        routerLink="/doctor/dashboard">
+        Dashboard
+      </a>
+
+      <a routerLink="/appointments">
+        Pending Appointments
+      </a>
+
+    </nav>
+
+  </header>
+
+  <main class="appointment-content">
+
+    <h2 *ngIf="role.toLowerCase() === 'patient'">
+      My Appointment History
+    </h2>
+
+    <h2 *ngIf="role.toLowerCase() === 'doctor'">
+      Patient Appointment History
+    </h2>
+
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <div class="sort-control" *ngIf="historyAppointments.length > 1">
+
+      <label for="historySort">Sort by date:</label>
+
+      <select
+        id="historySort"
+        name="historySort"
+        [(ngModel)]="selectedSort">
+
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+
+      </select>
+
+    </div>
+
+    <div class="appointment-table">
+
+      <table *ngIf="historyAppointments.length > 0">
+
+        <thead>
+          <tr>
+
+            <th>Appointment ID</th>
+
+            <th *ngIf="role.toLowerCase() === 'patient'">
+              Doctor
+            </th>
+
+            <th *ngIf="role.toLowerCase() === 'doctor'">
+              Patient
+            </th>
+
+            <th>Date</th>
+            <th>Time</th>
+            <th>Reason</th>
+            <th>Status</th>
+
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let appointment of historyAppointments">
+
+            <td>{{ appointment.appointment_id }}</td>
+
+            <td *ngIf="role.toLowerCase() === 'patient'">
+              {{ appointment.doctor_name || 'Doctor' }}
+            </td>
+
+            <td *ngIf="role.toLowerCase() === 'doctor'">
+              {{ appointment.patient_name || 'Patient' }}
+            </td>
+
+            <td>{{ appointment.appointment_date | date }}</td>
+            <td>{{ appointment.appointment_time }}</td>
+            <td>{{ appointment.reason }}</td>
+            <td>{{ appointment.status }}</td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <p *ngIf="historyAppointments.length === 0 && !errorMessage">
+        No appointment history is available.
+      </p>
+
+    </div>
+
+  </main>
+
+  <footer class="page-footer">
+    <p>© 2027 MediSlot. All rights reserved.</p>
+  </footer>
+
+</div>

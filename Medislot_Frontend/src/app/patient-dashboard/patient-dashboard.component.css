@@ -101,3 +101,169 @@ th {
         min-width: 550px;
     }
 }
+
+
+.appointment-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.appointment-filter label {
+  font-weight: 600;
+}
+
+.appointment-filter select {
+  padding: 9px 14px;
+  min-width: 160px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+
+
+/* Appointment status badges */
+
+.status-badge {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-pending {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status-accepted {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-rejected {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.status-completed {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+
+/* Sorting controls */
+
+.sort-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.sort-control label {
+  font-weight: 600;
+}
+
+.sort-control select {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: white;
+}
+
+/* Empty state */
+
+.empty-message {
+  padding: 15px;
+  margin: 15px 0;
+  background-color: #f5f6f8;
+  border-radius: 5px;
+  color: #666;
+  text-align: center;
+}
+
+/* Footer */
+
+.page-footer {
+  text-align: center;
+  padding: 18px;
+  margin-top: 30px;
+  background-color: #f5f6f8;
+  color: #666;
+  border-top: 1px solid #e0e0e0;
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+
+/* Appointment sorting */
+
+.sort-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.sort-control label {
+  font-weight: 600;
+}
+
+.sort-control select {
+  padding: 8px 12px;
+  min-width: 150px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Page footer */
+
+.page-footer {
+  text-align: center;
+  padding: 18px;
+  margin-top: 30px;
+  background-color: #f5f6f8;
+  color: #666;
+  border-top: 1px solid #e0e0e0;
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+/* Empty appointment message */
+
+.appointment-section > p,
+.appointment-table > p {
+  padding: 15px;
+  margin: 15px 0;
+  background-color: #f5f6f8;
+  border-radius: 5px;
+  color: #666;
+  text-align: center;
+}
+
+/* Error message */
+
+.error-message {
+  padding: 12px 15px;
+  margin: 15px 0;
+  border-radius: 5px;
+  background-color: #ffebee;
+  color: #c62828;
+  border: 1px solid #ffcdd2;
+}

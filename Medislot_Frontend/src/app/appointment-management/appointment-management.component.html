@@ -8,23 +8,24 @@
 
       <a
         *ngIf="role.toLowerCase() === 'patient'"
-        routerLink="/patient/dashboard"
-      >
+        routerLink="/patient/dashboard">
         Dashboard
       </a>
 
       <a
         *ngIf="role.toLowerCase() === 'doctor'"
-        routerLink="/doctor/dashboard"
-      >
+        routerLink="/doctor/dashboard">
         Dashboard
       </a>
 
       <a
         *ngIf="role.toLowerCase() === 'patient'"
-        routerLink="/doctors"
-      >
+        routerLink="/doctors">
         Find Doctors
+      </a>
+
+      <a routerLink="/appointment-history">
+        Appointment History
       </a>
 
     </nav>
@@ -34,16 +35,12 @@
   <main class="appointment-content">
 
     <h2 *ngIf="role.toLowerCase() === 'patient'">
-      My Appointments
+      My Pending Appointments
     </h2>
 
     <h2 *ngIf="role.toLowerCase() === 'doctor'">
-      Patient Appointments
+      Pending Patient Appointments
     </h2>
-
-    <button class="refresh-button" (click)="getAppointments()">
-      Refresh Appointments
-    </button>
 
     <p class="success-message" *ngIf="message">
       {{ message }}
@@ -53,9 +50,25 @@
       {{ errorMessage }}
     </p>
 
+    <div class="sort-control" *ngIf="pendingAppointments.length > 1">
+
+      <label for="appointmentSort">Sort by date:</label>
+
+      <select
+        id="appointmentSort"
+        name="appointmentSort"
+        [(ngModel)]="selectedSort">
+
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+
+      </select>
+
+    </div>
+
     <div class="appointment-table">
 
-      <table *ngIf="appointments.length > 0">
+      <table *ngIf="pendingAppointments.length > 0">
 
         <thead>
           <tr>
@@ -81,7 +94,7 @@
 
         <tbody>
 
-          <tr *ngFor="let appointment of appointments">
+          <tr *ngFor="let appointment of pendingAppointments">
 
             <td>{{ appointment.appointment_id }}</td>
 
@@ -94,22 +107,14 @@
             </td>
 
             <td>{{ appointment.appointment_date | date }}</td>
-
             <td>{{ appointment.appointment_time }}</td>
-
             <td>{{ appointment.reason }}</td>
-
-            <td>
-              <span class="status">
-                {{ appointment.status }}
-              </span>
-            </td>
+            <td>{{ appointment.status }}</td>
 
             <td>
               <button
                 class="view-button"
-                (click)="viewAppointment(appointment.appointment_id)"
-              >
+                (click)="viewAppointment(appointment.appointment_id)">
                 View Details
               </button>
             </td>
@@ -120,8 +125,8 @@
 
       </table>
 
-      <p *ngIf="appointments.length === 0">
-        No appointments found.
+      <p *ngIf="pendingAppointments.length === 0 && !errorMessage">
+        There are no pending appointments.
       </p>
 
     </div>
@@ -177,25 +182,27 @@
 
       <div
         class="status-update"
-        *ngIf="role.toLowerCase() === 'doctor'"
-      >
+        *ngIf="role.toLowerCase() === 'doctor'">
 
         <h4>Update Appointment Status</h4>
 
         <label for="newStatus">New Status</label>
 
-        <input
-          type="text"
+        <select
           id="newStatus"
           name="newStatus"
-          [(ngModel)]="newStatus"
-          placeholder="Enter status accepted by backend"
-        />
+          [(ngModel)]="newStatus">
+
+          <option value="" disabled>Select Status</option>
+          <option value="Accepted">Accepted</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Completed">Completed</option>
+
+        </select>
 
         <button
           class="update-button"
-          (click)="updateAppointmentStatus()"
-        >
+          (click)="updateAppointmentStatus()">
           Update Status
         </button>
 
@@ -208,5 +215,9 @@
     </div>
 
   </main>
+
+  <footer class="page-footer">
+    <p>© 2027 MediSlot. All rights reserved.</p>
+  </footer>
 
 </div>

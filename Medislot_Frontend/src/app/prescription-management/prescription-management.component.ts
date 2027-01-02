@@ -41,6 +41,8 @@ export class PrescriptionManagementComponent implements OnInit {
   duration = '';
   instructions = '';
 
+  selectedSort = 'newest';
+
   message = '';
   errorMessage = '';
 
@@ -64,21 +66,40 @@ export class PrescriptionManagementComponent implements OnInit {
 
   }
 
+  get sortedPrescriptions(): PrescriptionModel[] {
+
+    return [...this.prescriptions].sort((a, b) => {
+
+      const dateA = new Date(a.prescription_date).getTime();
+      const dateB = new Date(b.prescription_date).getTime();
+
+      return this.selectedSort === 'oldest'
+        ? dateA - dateB
+        : dateB - dateA;
+
+    });
+
+  }
+
   getConsultations(): void {
 
     this.consultationService.getDoctorConsultations(this.userId).subscribe({
       next: (response) => {
         this.consultations = response;
+        this.errorMessage = '';
       },
       error: (err) => {
         console.error('Error loading consultations:', err);
-        this.errorMessage = 'Unable to load consultations.';
+        this.errorMessage = 'Unable to load consultations. Please try again.';
       }
     });
 
   }
 
   createPrescription(): void {
+
+    this.message = '';
+    this.errorMessage = '';
 
     const selectedConsultation = this.consultations.find(
       consultation => consultation.consultation_id === Number(this.consultationId)
@@ -105,14 +126,12 @@ export class PrescriptionManagementComponent implements OnInit {
         this.message = 'Prescription created successfully. Prescription ID: ' + response;
         this.errorMessage = '';
 
-        
-
       },
       error: (err) => {
 
         console.error('Error creating prescription:', err);
 
-        this.errorMessage = 'Unable to create prescription.';
+        this.errorMessage = 'Unable to create prescription. Please try again.';
         this.message = '';
 
       }
@@ -121,6 +140,14 @@ export class PrescriptionManagementComponent implements OnInit {
   }
 
   addPrescriptionItem(): void {
+
+    this.message = '';
+    this.errorMessage = '';
+
+    if (this.prescriptionId <= 0) {
+      this.errorMessage = 'Please create a prescription first.';
+      return;
+    }
 
     const itemData: PrescriptionItemDTO = {
       prescription_id: this.prescriptionId,
@@ -150,7 +177,7 @@ export class PrescriptionManagementComponent implements OnInit {
 
         console.error('Error adding prescription item:', err);
 
-        this.errorMessage = 'Unable to add prescription item.';
+        this.errorMessage = 'Unable to add prescription item. Please try again.';
         this.message = '';
 
       }
@@ -163,10 +190,11 @@ export class PrescriptionManagementComponent implements OnInit {
     this.prescriptionService.getPatientPrescriptions(this.userId).subscribe({
       next: (response) => {
         this.prescriptions = response;
+        this.errorMessage = '';
       },
       error: (err) => {
         console.error('Error loading prescriptions:', err);
-        this.errorMessage = 'Unable to load prescriptions.';
+        this.errorMessage = 'Unable to load prescriptions. Please try again.';
       }
     });
 
@@ -177,10 +205,11 @@ export class PrescriptionManagementComponent implements OnInit {
     this.prescriptionService.getPrescriptionById(id).subscribe({
       next: (response) => {
         this.selectedPrescription = response;
+        this.errorMessage = '';
       },
       error: (err) => {
         console.error('Error loading prescription details:', err);
-        this.errorMessage = 'Unable to load prescription details.';
+        this.errorMessage = 'Unable to load prescription details. Please try again.';
       }
     });
 
@@ -188,7 +217,12 @@ export class PrescriptionManagementComponent implements OnInit {
 
   viewPrescription(id: number): void {
 
+    this.message = '';
+    this.errorMessage = '';
+
     this.prescriptionId = id;
+    this.selectedPrescription = [];
+
     this.getPrescriptionDetails(id);
 
   }

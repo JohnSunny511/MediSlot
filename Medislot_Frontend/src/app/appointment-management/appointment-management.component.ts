@@ -23,13 +23,14 @@ export class AppointmentManagementComponent implements OnInit {
 
   selectedAppointment: AppointmentModel | null = null;
 
-  role: string = '';
-  regId: number = 0;
+  role = '';
+  regId = 0;
 
-  newStatus: string = '';
+  newStatus = '';
+  selectedSort = 'newest';
 
-  message: string = '';
-  errorMessage: string = '';
+  message = '';
+  errorMessage = '';
 
   constructor(
     private appointmentService: AppointmentService,
@@ -42,6 +43,25 @@ export class AppointmentManagementComponent implements OnInit {
     this.regId = Number(this.authService.getRegId());
 
     this.getAppointments();
+
+  }
+
+  get pendingAppointments(): AppointmentModel[] {
+
+    const pending = this.appointments.filter(
+      appointment => appointment.status?.toLowerCase() === 'pending'
+    );
+
+    return [...pending].sort((a, b) => {
+
+      const dateA = new Date(a.appointment_date).getTime();
+      const dateB = new Date(b.appointment_date).getTime();
+
+      return this.selectedSort === 'oldest'
+        ? dateA - dateB
+        : dateB - dateA;
+
+    });
 
   }
 
@@ -97,44 +117,46 @@ export class AppointmentManagementComponent implements OnInit {
 
   }
 
- updateAppointmentStatus(): void {
+  updateAppointmentStatus(): void {
 
-  if (!this.selectedAppointment) {
-    this.errorMessage = 'Please select an appointment first.';
-    return;
-  }
-
-  if (!this.newStatus.trim()) {
-    this.errorMessage = 'Please enter an appointment status.';
-    return;
-  }
-
-  const statusData: UpdateAppointmentStatusDTO = {
-    appointment_id: this.selectedAppointment.appointment_id,
-    status: this.newStatus.trim()
-  };
-
-  this.appointmentService.updateAppointmentStatus(statusData).subscribe({
-    next: (response) => {
-
-      this.message = response || 'Appointment status updated successfully.';
-      this.errorMessage = '';
-
-      this.getAppointments();
-      this.viewAppointment(statusData.appointment_id);
-
-    },
-    error: (err) => {
-
-      console.error('Error updating appointment status:', err);
-
-      this.errorMessage = 'Unable to update appointment status.';
-      this.message = '';
-
+    if (!this.selectedAppointment) {
+      this.errorMessage = 'Please select an appointment first.';
+      return;
     }
-  });
 
-}
+    if (!this.newStatus.trim()) {
+      this.errorMessage = 'Please select an appointment status.';
+      return;
+    }
+
+    const statusData: UpdateAppointmentStatusDTO = {
+      appointment_id: this.selectedAppointment.appointment_id,
+      status: this.newStatus.trim()
+    };
+
+    this.appointmentService.updateAppointmentStatus(statusData).subscribe({
+      next: (response) => {
+
+        this.message = response || 'Appointment status updated successfully.';
+        this.errorMessage = '';
+
+        this.selectedAppointment = null;
+        this.newStatus = '';
+
+        this.getAppointments();
+
+      },
+      error: (err) => {
+
+        console.error('Error updating appointment status:', err);
+
+        this.errorMessage = 'Unable to update appointment status.';
+        this.message = '';
+
+      }
+    });
+
+  }
 
   closeDetails(): void {
     this.selectedAppointment = null;

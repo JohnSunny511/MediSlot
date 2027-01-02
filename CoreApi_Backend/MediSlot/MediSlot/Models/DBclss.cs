@@ -452,6 +452,8 @@ namespace MediSlot.Models
                 obj.appointment_id = Convert.ToInt32(dr["appointment_id"]);
                 obj.patient_id = Convert.ToInt32(dr["patient_id"]);
                 obj.doctor_id = Convert.ToInt32(dr["doctor_id"]);
+                obj.patient_name = dr["patient_name"].ToString();
+                obj.doctor_name = dr["doctor_name"].ToString();
                 obj.appointment_date = Convert.ToDateTime(dr["appointment_date"]);
                 obj.appointment_time = (TimeSpan)dr["appointment_time"];
                 obj.reason = dr["reason"].ToString();

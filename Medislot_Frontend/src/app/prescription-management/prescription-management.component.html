@@ -16,10 +16,13 @@
 
     <h2>Prescription Management</h2>
 
-    <p class="success-message" *ngIf="message">{{ message }}</p>
-    <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <p class="success-message" *ngIf="message">
+      {{ message }}
+    </p>
 
-    <!-- Doctor creates a prescription -->
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
 
     <div class="form-card" *ngIf="role.toLowerCase() === 'doctor'">
 
@@ -43,6 +46,10 @@
           </option>
         </select>
 
+        <p class="empty-message" *ngIf="consultations.length === 0">
+          No consultations are available. Add a consultation before creating a prescription.
+        </p>
+
         <label>Prescription Date</label>
 
         <input
@@ -59,13 +66,13 @@
           required>
         </textarea>
 
-        <button type="submit">Create Prescription</button>
+        <button type="submit" [disabled]="consultations.length === 0">
+          Create Prescription
+        </button>
 
       </form>
 
     </div>
-
-    <!-- Doctor adds medicine items to the created prescription -->
 
     <div
       class="form-card"
@@ -118,11 +125,20 @@
 
     </div>
 
-    <!-- Patient prescription list -->
-
     <div class="table-section" *ngIf="role.toLowerCase() === 'patient'">
 
-      <h3>My Prescriptions</h3>
+      <div class="section-heading">
+        <h3>My Prescriptions</h3>
+
+        <div class="sort-control" *ngIf="prescriptions.length > 1">
+          <label for="prescriptionSort">Sort by date:</label>
+
+          <select id="prescriptionSort" name="prescriptionSort" [(ngModel)]="selectedSort">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </div>
+      </div>
 
       <table *ngIf="prescriptions.length > 0">
 
@@ -138,7 +154,7 @@
         </thead>
 
         <tbody>
-          <tr *ngFor="let prescription of prescriptions">
+          <tr *ngFor="let prescription of sortedPrescriptions">
 
             <td>{{ prescription.prescription_id }}</td>
             <td>{{ prescription.consultation_id }}</td>
@@ -159,13 +175,11 @@
 
       </table>
 
-      <p *ngIf="prescriptions.length === 0">
-        No prescriptions found.
+      <p class="empty-message" *ngIf="prescriptions.length === 0 && !errorMessage">
+        No prescriptions are available yet.
       </p>
 
     </div>
-
-    <!-- Prescription medicine details -->
 
     <div class="table-section" *ngIf="selectedPrescription.length > 0">
 
@@ -200,5 +214,9 @@
     </div>
 
   </main>
+
+  <footer class="page-footer">
+    <p>© 2027 MediSlot. All rights reserved.</p>
+  </footer>
 
 </div>

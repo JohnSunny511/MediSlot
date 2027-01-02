@@ -1,19 +1,18 @@
 <div class="dashboard-container">
 
-  
-<header class="dashboard-header">
-  <h2>MediSlot</h2>
+  <header class="dashboard-header">
+    <h2>MediSlot</h2>
 
-  <nav>
-    <a routerLink="/doctors">Find Doctors</a>
-    <a routerLink="/appointments">My Appointments</a>
-    <a routerLink="/consultations">My Consultations</a>
-    <a routerLink="/prescriptions">My Prescriptions</a>
-    <a routerLink="/patient/profile">My Profile</a>
-    <button (click)="logout()">Logout</button>
-  </nav>
-</header>
-
+    <nav>
+      <a routerLink="/doctors">Find Doctors</a>
+      <a routerLink="/appointments">My Appointments</a>
+      <a routerLink="/appointment-history">Appointment History</a>
+      <a routerLink="/consultations">My Consultations</a>
+      <a routerLink="/prescriptions">My Prescriptions</a>
+      <a routerLink="/patient/profile">My Profile</a>
+      <button (click)="logout()">Logout</button>
+    </nav>
+  </header>
 
   <main class="dashboard-content">
 
@@ -34,9 +33,26 @@
 
     <div class="appointment-section">
 
-      <h3>My Appointments</h3>
+      <h3>Pending Appointments</h3>
 
-      <table *ngIf="appointments.length > 0">
+      <div class="sort-control" *ngIf="pendingAppointments.length > 1">
+
+        <label for="patientAppointmentSort">Sort by date:</label>
+
+        <select
+          id="patientAppointmentSort"
+          name="patientAppointmentSort"
+          [(ngModel)]="selectedSort">
+
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+
+        </select>
+
+      </div>
+
+      <table *ngIf="pendingAppointments.length > 0">
+
         <thead>
           <tr>
             <th>Appointment ID</th>
@@ -48,22 +64,29 @@
         </thead>
 
         <tbody>
-          <tr *ngFor="let appointment of appointments">
+          <tr *ngFor="let appointment of pendingAppointments">
+
             <td>{{ appointment.appointment_id }}</td>
             <td>{{ appointment.doctor_name || 'Doctor' }}</td>
             <td>{{ appointment.appointment_date | date }}</td>
             <td>{{ appointment.appointment_time }}</td>
             <td>{{ appointment.status }}</td>
+
           </tr>
         </tbody>
+
       </table>
 
-      <p *ngIf="appointments.length === 0">
-        No appointments found.
+      <p *ngIf="pendingAppointments.length === 0">
+        You have no pending appointments.
       </p>
 
       <a routerLink="/appointments" class="action-button">
-        Manage My Appointments
+        Manage Pending Appointments
+      </a>
+
+      <a routerLink="/appointment-history" class="action-button">
+        View Appointment History
       </a>
 
     </div>
@@ -81,5 +104,9 @@
     </div>
 
   </main>
+
+  <footer class="page-footer">
+    <p>© 2027 MediSlot. All rights reserved.</p>
+  </footer>
 
 </div>

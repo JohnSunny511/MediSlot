@@ -19,6 +19,8 @@ import { AppointmentManagementComponent } from './appointment-management/appoint
 import { ConsultationManagementComponent } from './consultation-management/consultation-management.component';
 import { PrescriptionManagementComponent } from './prescription-management/prescription-management.component';
 
+import { AppointmentHistoryComponent } from './appointment-history/appointment-history.component';
+
 export const routes: Routes = [
 
   // Default route
@@ -90,6 +92,12 @@ export const routes: Routes = [
     component: PrescriptionManagementComponent,
     canActivate: [authGuard]
   },
+
+  {
+  path: 'appointment-history',
+  component: AppointmentHistoryComponent,
+  canActivate: [authGuard]
+},
 
   // Unknown route
   { path: '**', redirectTo: 'login' }

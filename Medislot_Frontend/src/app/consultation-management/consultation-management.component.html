@@ -30,8 +30,6 @@
       {{ errorMessage }}
     </p>
 
-    <!-- Doctor consultation form -->
-
     <div class="form-card" *ngIf="role.toLowerCase() === 'doctor'">
 
       <h3>Add Consultation</h3>
@@ -58,6 +56,10 @@
           </option>
 
         </select>
+
+        <p class="empty-message" *ngIf="appointments.length === 0">
+          No appointments are currently available.
+        </p>
 
         <label>Symptoms</label>
 
@@ -91,19 +93,30 @@
           [(ngModel)]="consultation_date"
           required>
 
-        <button type="submit">Add Consultation</button>
+        <button type="submit" [disabled]="appointments.length === 0">
+          Add Consultation
+        </button>
 
       </form>
 
     </div>
 
-    <!-- Consultation history for both roles -->
-
     <div class="table-section">
 
-      <h3>
-        {{ role.toLowerCase() === 'doctor' ? 'My Consultations' : 'My Consultation History' }}
-      </h3>
+      <div class="section-heading">
+        <h3>
+          {{ role.toLowerCase() === 'doctor' ? 'My Consultations' : 'My Consultation History' }}
+        </h3>
+
+        <div class="sort-control" *ngIf="consultations.length > 1">
+          <label for="consultationSort">Sort by date:</label>
+
+          <select id="consultationSort" name="consultationSort" [(ngModel)]="selectedSort">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </div>
+      </div>
 
       <table *ngIf="consultations.length > 0">
 
@@ -112,13 +125,8 @@
             <th>Consultation ID</th>
             <th>Appointment ID</th>
 
-            <th *ngIf="role.toLowerCase() === 'patient'">
-              Doctor
-            </th>
-
-            <th *ngIf="role.toLowerCase() === 'doctor'">
-              Patient
-            </th>
+            <th *ngIf="role.toLowerCase() === 'patient'">Doctor</th>
+            <th *ngIf="role.toLowerCase() === 'doctor'">Patient</th>
 
             <th>Symptoms</th>
             <th>Diagnosis</th>
@@ -128,8 +136,7 @@
         </thead>
 
         <tbody>
-
-          <tr *ngFor="let consultation of consultations">
+          <tr *ngFor="let consultation of sortedConsultations">
 
             <td>{{ consultation.consultation_id }}</td>
             <td>{{ consultation.appointment_id }}</td>
@@ -148,17 +155,20 @@
             <td>{{ consultation.consultation_date | date }}</td>
 
           </tr>
-
         </tbody>
 
       </table>
 
-      <p *ngIf="consultations.length === 0">
-        No consultations found.
+      <p class="empty-message" *ngIf="consultations.length === 0 && !errorMessage">
+        No consultation records are available yet.
       </p>
 
     </div>
 
   </main>
+
+  <footer class="page-footer">
+    <p>© 2027 MediSlot. All rights reserved.</p>
+  </footer>
 
 </div>

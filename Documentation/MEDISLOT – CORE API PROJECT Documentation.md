@@ -3632,3 +3632,198 @@ The backend prescription reader was updated to handle nullable medicine-item col
 
 ------------------------------------------------------------------------------------------------------------------------------------
 
+
+
+
+
+# Phase 18 – Integration Testing and Final Improvements
+
+## 1. Overview
+
+Phase 18 focused on testing the MediSlot application, improving the appointment management workflow, and completing the final frontend improvements.
+
+The frontend was integrated with the existing ASP.NET Core API without requiring additional backend changes.
+
+## 2. Appointment Management Improvements
+
+### 2.1 Pending Appointments
+
+The patient and doctor dashboards now display only appointments whose status is Pending.
+
+The Appointment Management page also displays only Pending appointments.
+
+This keeps the main appointment pages focused on appointments that still require attention.
+
+### 2.2 Appointment Status Updates
+
+Doctors can update the status of pending appointments.
+
+Available status updates:
+
+- Accepted
+- Rejected
+- Completed
+
+After a successful status update, the appointment is removed from the pending appointment list.
+
+The updated appointment becomes available in Appointment History.
+
+### 2.3 Appointment History
+
+A new Appointment History page was introduced.
+
+Route:
+
+`/appointment-history`
+
+The page displays all appointments whose status is not Pending.
+
+It supports both patient and doctor roles.
+
+It displays:
+
+- Appointment ID
+- Patient or doctor name
+- Appointment date
+- Appointment time
+- Reason
+- Current status
+
+No additional backend endpoint was required. The existing patient and doctor appointment retrieval methods are reused.
+
+## 3. Date Sorting
+
+Date sorting was added to the following pages:
+
+- Patient Dashboard
+- Doctor Dashboard
+- Appointment Management
+- Appointment History
+- Consultation Management
+- Prescription Management
+
+Two sorting options are available:
+
+- Newest first
+- Oldest first
+
+Sorting is performed in the Angular frontend using JavaScript array sorting.
+
+The original API response array is not modified because a copied array is sorted.
+
+## 4. Consultation Management Improvements
+
+The consultation page includes:
+
+- Date sorting
+- Improved empty-state message
+- Clearer success and error messages
+- Footer styling
+
+The existing consultation creation and consultation retrieval API operations remain unchanged.
+
+## 5. Prescription Management Improvements
+
+The prescription page includes:
+
+- Date sorting
+- Improved empty-state messages
+- Clearer success and error messages
+- Footer styling
+
+The existing prescription creation, medicine item addition, and prescription detail retrieval operations remain unchanged.
+
+## 6. UI Improvements
+
+The following common improvements were added:
+
+- Consistent date sorting controls
+- Clear empty-state messages
+- Consistent success and error message styling
+- Matching page footer
+- Navigation links to Appointment History
+
+Existing CSS and page layouts were preserved where possible.
+
+## 7. Backend Impact
+
+No backend changes were required for these improvements.
+
+Existing API methods are reused:
+
+- GetPatientAppointments
+- GetDoctorAppointments
+- GetAppointmentById
+- UpdateAppointmentStatus
+- GetPatientConsultations
+- GetDoctorConsultations
+- GetPatientPrescriptions
+- GetPrescriptionById
+
+Appointment filtering and date sorting are handled on the frontend.
+
+## 8. Testing Checklist
+
+### Authentication and Navigation
+
+- [ ] Patient can access the patient dashboard.
+- [ ] Doctor can access the doctor dashboard.
+- [ ] Dashboard navigation links work.
+- [ ] Appointment History route works.
+
+### Appointment Management
+
+- [ ] Patient sees only pending appointments.
+- [ ] Doctor sees only pending appointments.
+- [ ] Newest-first sorting works.
+- [ ] Oldest-first sorting works.
+- [ ] Doctor can open appointment details.
+- [ ] Doctor can update appointment status.
+- [ ] Updated appointment disappears from pending appointments.
+
+### Appointment History
+
+- [ ] Patient sees their non-pending appointments.
+- [ ] Doctor sees their non-pending appointments.
+- [ ] Accepted appointments appear.
+- [ ] Rejected appointments appear.
+- [ ] Completed appointments appear.
+- [ ] Newest-first sorting works.
+- [ ] Oldest-first sorting works.
+
+### Consultations
+
+- [ ] Doctor can create a consultation.
+- [ ] Patient can view consultation history.
+- [ ] Doctor can view consultation history.
+- [ ] Consultation sorting works.
+- [ ] Empty-state messages display correctly.
+
+### Prescriptions
+
+- [ ] Doctor can create a prescription.
+- [ ] Doctor can add medicine items.
+- [ ] Patient can view prescriptions.
+- [ ] Patient can view prescription details.
+- [ ] Prescription sorting works.
+- [ ] Empty-state messages display correctly.
+
+### Build Verification
+
+- [ ] Angular production build completes successfully.
+- [ ] No TypeScript compilation errors.
+- [ ] No Angular template errors.
+- [ ] API integration works with the backend.
+
+## 9. Final Result
+
+The appointment workflow is now separated into two sections:
+
+1. Pending Appointments – appointments that still require attention.
+2. Appointment History – appointments that have already received a non-pending status.
+
+This makes the application easier to navigate and keeps the main dashboards focused on pending appointments.
+
+All improvements were implemented on the Angular frontend without changing the existing backend API.
+
+

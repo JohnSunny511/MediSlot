@@ -29,6 +29,8 @@ export class ConsultationManagementComponent implements OnInit {
   doctor_notes = '';
   consultation_date = new Date().toISOString().split('T')[0];
 
+  selectedSort = 'newest';
+
   message = '';
   errorMessage = '';
 
@@ -53,6 +55,21 @@ export class ConsultationManagementComponent implements OnInit {
 
   }
 
+  get sortedConsultations(): ConsultationModel[] {
+
+    return [...this.consultations].sort((a, b) => {
+
+      const dateA = new Date(a.consultation_date).getTime();
+      const dateB = new Date(b.consultation_date).getTime();
+
+      return this.selectedSort === 'oldest'
+        ? dateA - dateB
+        : dateB - dateA;
+
+    });
+
+  }
+
   getAppointments(): void {
 
     this.appointmentService.getDoctorAppointments(this.userId).subscribe({
@@ -61,7 +78,7 @@ export class ConsultationManagementComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error loading appointments:', err);
-        this.errorMessage = 'Unable to load appointments.';
+        this.errorMessage = 'Unable to load appointments. Please try again.';
       }
     });
 
@@ -74,10 +91,11 @@ export class ConsultationManagementComponent implements OnInit {
       this.consultationService.getDoctorConsultations(this.userId).subscribe({
         next: (response) => {
           this.consultations = response;
+          this.errorMessage = '';
         },
         error: (err) => {
           console.error('Error loading consultations:', err);
-          this.errorMessage = 'Unable to load consultations.';
+          this.errorMessage = 'Unable to load consultations. Please try again.';
         }
       });
 
@@ -87,10 +105,11 @@ export class ConsultationManagementComponent implements OnInit {
       this.consultationService.getPatientConsultations(this.userId).subscribe({
         next: (response) => {
           this.consultations = response;
+          this.errorMessage = '';
         },
         error: (err) => {
           console.error('Error loading consultations:', err);
-          this.errorMessage = 'Unable to load consultations.';
+          this.errorMessage = 'Unable to load consultations. Please try again.';
         }
       });
 
@@ -99,6 +118,9 @@ export class ConsultationManagementComponent implements OnInit {
   }
 
   addConsultation(): void {
+
+    this.message = '';
+    this.errorMessage = '';
 
     const selectedAppointment = this.appointments.find(
       appointment => appointment.appointment_id === Number(this.appointmentId)
@@ -137,7 +159,7 @@ export class ConsultationManagementComponent implements OnInit {
 
         console.error('Error adding consultation:', err);
 
-        this.errorMessage = 'Unable to add consultation.';
+        this.errorMessage = 'Unable to add consultation. Please try again.';
         this.message = '';
 
       }
